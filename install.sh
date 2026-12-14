@@ -75,7 +75,7 @@ MANIFEST="$CLAUDE_DIR/workflow-manifest"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$CLAUDE_DIR/workflow-backups/$STAMP"
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
-OURS="bbq brain cook deep design dream initiate palette playbook review preship status wrapped write"
+OURS="bbq brain cook deep delusional-goals design dream initiate palette playbook review preship status wrapped write"
 # skills we renamed, old:new. claude code has a built-in /ship, so a skill named ship never loads
 RENAMED="ship:preship"
 did=() skipped=() moved=()

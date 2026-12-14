@@ -119,6 +119,10 @@ once per repo. private notes in `.claude/` that never get committed. [skills/ini
 
 optional. one notes vault every repo writes to, tidied while you're away. [skills/brain](skills/brain/SKILL.md) · [skills/dream](skills/dream/SKILL.md)
 
+### delusional goals
+
+ask for 100x, not "faster". with four guards (show the floor, tests frozen, three runs before and after, output identical) the number turns into the best result instead of an argument. cook uses it for any speed, cost or size task. [skills/delusional-goals](skills/delusional-goals/SKILL.md)
+
 ### /palette &lt;hex&gt;
 
 one color in, four out: an accent, a soft tint and a dark, each made with the golden ratio. it prints the contrast between every pair, so you see which can carry text. [skills/palette](skills/palette/SKILL.md)

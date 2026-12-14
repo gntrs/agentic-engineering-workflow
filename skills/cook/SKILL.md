@@ -48,7 +48,7 @@ say the lane in one line: `lane: build, strong model high, 1 explorer, 1 reviewe
 /goal <repo> <topic>: <the measured finish line>. /preship block printed. stop there.
 ```
 
-the finish line is numbers the user can check, never "works well", and goes into `## cooking`. it ends at `/preship`, never at a push or merge.
+the finish line is numbers the user can check, never "works well", and goes into `## cooking`. it ends at `/preship`, never at a push or merge. a number to move (speed, cost, size, tokens): the finish line and every builder brief take `delusional-goals`' shape, an absurd number and its four guards.
 
 ## 2. the build lane, fast
 
