@@ -58,7 +58,7 @@ $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Backup = Join-Path (Join-Path $Claude 'workflow-backups') $Stamp
 $VersionFile = Join-Path $Src 'VERSION'
 $Version = if (Test-Path $VersionFile) { (Get-Content $VersionFile -TotalCount 1 -Encoding UTF8).Trim() } else { 'unknown' }
-$Ours = 'bbq','brain','cook','deep','design','dream','initiate','palette','playbook','review','preship','status','wrapped','write'
+$Ours = 'bbq','brain','cook','deep','delusional-goals','design','dream','initiate','palette','playbook','review','preship','status','wrapped','write'
 # skills we renamed, old = new. claude code has a built-in /ship, so a skill named ship never loads
 $Renamed = [ordered]@{ 'ship' = 'preship' }
 $script:Did = @(); $script:Skipped = @(); $script:Moved = @()

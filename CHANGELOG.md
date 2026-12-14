@@ -2,6 +2,10 @@
 
 newest first. the installer prints the version it had and the one it wrote.
 
+## 2.0.2
+
+- **`delusional-goals`.** a speed, cost or size task gets an absurd number (10x, 100x, half the cost) and four guards: show the floor with a profile if it is impossible, the tests are frozen, three runs before and after with the slowest counted, the output stays identical. from a public demo where the number with guards beat both the plain ask and the number alone. cook's finish line and builder briefs use it whenever there is a number to move.
+
 ## 2.0.1
 
 bug fixes. nothing new to learn: the lanes, the review and the block work as in 2.0.0, under a name that loads again.
