@@ -21,7 +21,7 @@ check these yourself and say what you found, in one short block. do not ask abou
 - os and shell, total ram, free disk.
 - whether `git`, `gh`, `node`, `docker` (and whether a docker vm is running), `python3`, `bun` and the `claude` cli exist.
 - `git config --global user.name` and `user.email`. none set: add a question for the name and email their commits go out as.
-- what is already in `~/.claude/`: `CLAUDE.md`, `RULES.md`, `RULES.local.md`, `settings.json`, any skill folder with the same name as one of ours (`cook`, `bbq`, `deep`, `delusional-goals`, `preship`, `status`, `review`, `initiate`, `design`, `palette`, `wrapped`, `write`, `playbook`, `brain`, `dream`), an old `ship` folder (ours before 2.0.1: the installer moves it out when it is untouched, and names it when it is not), and whether pstack is already installed (`claude plugin list`).
+- what is already in `~/.claude/`: `CLAUDE.md`, `RULES.md`, `RULES.local.md`, `settings.json`, any skill folder with the same name as one of ours (`cook`, `bbq`, `deep`, `delusion`, `preship`, `status`, `review`, `initiate`, `design`, `palette`, `wrapped`, `write`, `playbook`, `brain`, `dream`), an old `ship` folder (ours before 2.0.1: the installer moves it out when it is untouched, and names it when it is not), and whether pstack is already installed (`claude plugin list`).
 - an earlier install: `bash ~/.claude/workflow/install.sh --status` says which version is there and which files they edited.
 
 then one message, numbered, each question with the default you will use if they say "you decide":
@@ -35,6 +35,7 @@ then one message, numbered, each question with the default you will use if they 
 7. **parallel agents.** default from what you measured (cook reads ram, a running docker vm and free disk every time). ask only if they run several sessions at once or a heavy local stack.
 8. **budget.** only on a plan with usage limits. let the statusline hand the 5 hour and 7 day limits to cook (it edits their statusline script)? default: no. if yes: the floor, the percent of the week left untouched, default 5. and when the week runs low, should cook ask them once or decide? default: ask once, going cheaper and slower until they answer.
 9. **whiteboard.** before a new look gets built, pick from a board of real references and small mocks? default: no.
+10. **delusion.** brief every build with `/delusion` (a bar past the safe answer, guards so it cannot cheat)? better results, about 10 times a plain ask per run. default: no, and they can still type `/delusion` for one task. on a plan with usage limits, say the cost plainly.
 
 ## 2. install
 
@@ -70,7 +71,7 @@ one file: `~/.claude/RULES.local.md`. the installer created it, never writes it 
 | parallel agents | a lower ceiling, only if they asked. the disk floor (8 gb free before a worktree) stays. already under it: tell them worktrees stay off until they free space |
 | extra steps | anything they want run before a task, before `/preship` or after a push, and strings that must never leave the machine |
 | budget | per answer 8, only on a plan with usage limits: the floor they want left untouched, and whether cook asks or decides when the week runs low |
-| how you decide | `whiteboard: yes` per answer 9 |
+| how you decide | `whiteboard: yes` per answer 9, `delusion: yes` per answer 10 |
 
 the budget check needs the statusline to hand over the limits. only with their yes to answer 8, since it edits their statusline. in the script their `statusLine` setting runs, keep the input once, tap it, then go on using the kept input where the script read stdin before:
 
@@ -93,7 +94,7 @@ keep the substance. do not write anything into `RULES.local.md` that softens "no
 
 ### they update from 1.x to 2.0
 
-the same install line. `RULES.local.md` and `pstack/models.md` are never rewritten, so an older install lacks `## budget` and `## how you decide` (copy them from `setup/RULES.local.md`) and, from before 1.3.0, keeps five retired pstack rows (drop them or run `/setup-pstack`). the `CHANGELOG.md` 2.0.0 entry has the rest and the way back.
+the same install line. `RULES.local.md` and `pstack/models.md` are never rewritten, so an older install lacks `## budget` and `## how you decide` (copy them from `setup/RULES.local.md`; without the `delusion` line it stays off) and, from before 1.3.0, keeps five retired pstack rows (drop them or run `/setup-pstack`). the `CHANGELOG.md` 2.0.0 entry has the rest and the way back.
 
 ### they installed before 1.1.0 and tailored the old way
 

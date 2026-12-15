@@ -75,9 +75,9 @@ MANIFEST="$CLAUDE_DIR/workflow-manifest"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$CLAUDE_DIR/workflow-backups/$STAMP"
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
-OURS="bbq brain cook deep delusional-goals design dream initiate palette playbook review preship status wrapped write"
+OURS="bbq brain cook deep delusion design dream initiate palette playbook review preship status wrapped write"
 # skills we renamed, old:new. claude code has a built-in /ship, so a skill named ship never loads
-RENAMED="ship:preship"
+RENAMED="ship:preship delusional-goals:delusion"
 did=() skipped=() moved=()
 NEWMAN="$(mktemp)"; trap 'rm -f "$NEWMAN"' EXIT
 
@@ -318,7 +318,11 @@ for pair in $RENAMED; do
     [ "$h" = "$(recorded "$rel/$f")" ] || known "$h" || edited="$edited $f"
   done <<< "$files"
   if [ -n "$edited" ] && ! { [ $FORCE -eq 1 ] || { [ $YES -eq 0 ] && ask "$rel has your edits (${edited# }). it is /$new now. move it to workflow-backups/?"; }; }; then
-    skipped+=("$rel: you edited${edited}. kept yours. it is /$new now and claude code has a built-in /$old, so yours does not load. your additions go in ~/.claude/RULES.local.md under \`before /preship:\`, then --force moves the old folder to workflow-backups/")
+    if [ "$old" = ship ]; then
+      skipped+=("$rel: you edited${edited}. kept yours. it is /$new now and claude code has a built-in /$old, so yours does not load. your additions go in ~/.claude/RULES.local.md under \`before /preship:\`, then --force moves the old folder to workflow-backups/")
+    else
+      skipped+=("$rel: you edited${edited}. kept yours. it is /$new now and yours still loads beside it. your additions go in ~/.claude/RULES.local.md, then --force moves the old folder to workflow-backups/")
+    fi
     continue
   fi
   while IFS= read -r f; do [ -n "$f" ] && backup "$rel/$f"; done <<< "$files"

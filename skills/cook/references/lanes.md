@@ -70,6 +70,6 @@ its full feature playbook loads poteto-mode (about 1,900 words) and the playbook
 | after a push they approved | any post push step the repo's `.claude/CLAUDE.md` names (a rebuild, a restart), from the pushed tree |
 | "is this the best outcome" | `/review` |
 | "hack it together", "quick prototype", a hackathon | `/bbq` |
-| "make it 10x faster", "cut the cost", "delusional" | `/delusional-goals` brief, then the lane |
+| "/delusion", "delusional", "100x it", "dont underachieve" | `/delusion` brief for this task, then the lane |
 | "build a palette", "what goes with this color" | `/palette` |
 | "my wrapped", "my year with claude" | `/wrapped` |
