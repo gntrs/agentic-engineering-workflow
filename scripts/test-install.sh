@@ -6,7 +6,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALLER="${1:-sh}"
-OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.0}"
+OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.1 v2.0.2 v2.0.0}"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 pass=0 fail=0
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
@@ -90,8 +90,15 @@ for c in $OLD_COMMITS; do
   ok "no backup copies inside skills/" no_baks_in_skills "$h"
   ok "RULES.local.md created on upgrade" test -f "$h/.claude/RULES.local.md"
   no "the old ship skill is gone (claude code has a built-in /ship)" test -e "$h/.claude/skills/ship"
-  ok "it went to workflow-backups" test -n "$(find "$h/.claude/workflow-backups" -path '*skills/ship/SKILL.md')"
-  ok "and is named as renamed" grep -q 'skills/ship (renamed to skills/preship)' <<< "$out"
+  if git -C "$ROOT" cat-file -e "$c:skills/delusional-goals/SKILL.md" 2>/dev/null; then
+    no "the old delusional-goals skill is gone" test -e "$h/.claude/skills/delusional-goals"
+    ok "it went to workflow-backups as delusional-goals" test -n "$(find "$h/.claude/workflow-backups" -path '*skills/delusional-goals/SKILL.md')"
+    ok "and is named as renamed to delusion" grep -q 'skills/delusional-goals (renamed to skills/delusion)' <<< "$out"
+  fi
+  if git -C "$ROOT" cat-file -e "$c:skills/ship/SKILL.md" 2>/dev/null; then
+    ok "it went to workflow-backups" test -n "$(find "$h/.claude/workflow-backups" -path '*skills/ship/SKILL.md')"
+    ok "and is named as renamed" grep -q 'skills/ship (renamed to skills/preship)' <<< "$out"
+  fi
   out="$(inst "$ROOT" "$h" --yes)"
   no "a .DS_Store does not keep the folder, the next run names no move" grep -q 'renamed to skills/preship' <<< "$out"
   ok "and is quiet" grep -q "nothing, all up to date" <<< "$out"
@@ -134,6 +141,18 @@ if old_install "$c" "$h"; then
   out="$(inst "$ROOT" "$h" --yes)"
   ok "a run after that is quiet" grep -q "nothing, all up to date" <<< "$out"
 else echo "skip  cannot build $c (shallow clone?)"; fail=$((fail+1)); fi
+echo "## the delusional-goals to delusion rename, with your edits"
+h="$(newhome)"
+if old_install v2.0.2 "$h"; then
+  echo "my edit" >> "$h/.claude/skills/delusional-goals/SKILL.md"
+  out="$(inst "$ROOT" "$h" --yes)"
+  ok "delusion installs beside it" cmp -s "$ROOT/skills/delusion/SKILL.md" "$h/.claude/skills/delusion/SKILL.md"
+  ok "the edited delusional-goals is kept" grep -qx 'my edit' "$h/.claude/skills/delusional-goals/SKILL.md"
+  ok "it is named, with the new name and no built-in claim" grep -q '^skipped: skills/delusional-goals: you edited SKILL.md.*/delusion now and yours still loads beside it' <<< "$out"
+  out="$(inst "$ROOT" "$h" --yes --force)"
+  no "--force moves it out of skills/" test -e "$h/.claude/skills/delusional-goals"
+  ok "your edit is in workflow-backups" test -n "$(grep -rlx 'my edit' "$h/.claude/workflow-backups" 2>/dev/null)"
+else echo "skip  cannot build v2.0.2 (shallow clone?)"; fail=$((fail+1)); fi
 h="$(newhome)"; mkdir -p "$h/.claude/skills/ship"; echo "my own ship" > "$h/.claude/skills/ship/SKILL.md"
 out="$(inst "$ROOT" "$h" --yes)"
 ok "a ship skill that was never ours is left alone" grep -qx 'my own ship' "$h/.claude/skills/ship/SKILL.md"

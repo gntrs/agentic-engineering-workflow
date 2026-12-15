@@ -119,9 +119,9 @@ once per repo. private notes in `.claude/` that never get committed. [skills/ini
 
 optional. one notes vault every repo writes to, tidied while you're away. [skills/brain](skills/brain/SKILL.md) · [skills/dream](skills/dream/SKILL.md)
 
-### delusional goals
+### /delusion
 
-ask for 100x, not "faster". with four guards (show the floor, tests frozen, three runs before and after, output identical) the number turns into the best result instead of an argument. cook uses it for any speed, cost or size task. [skills/delusional-goals](skills/delusional-goals/SKILL.md)
+agents stop at the first thing that works. this brief sets the bar past the safe answer, makes the agent find the ceiling and weigh two approaches before it codes, takes "impossible" only with proof, and guards it so it cannot cheat (tests frozen, measured, behavior the same). on a slow function it got 142 to 287x where "make it faster" got 33 to 44x. it costs about 10 times a plain ask, so it is off until you turn it on: type `/delusion` for one task, or `delusion: yes` in `RULES.local.md` for every build. [skills/delusion](skills/delusion/SKILL.md)
 
 ### /palette &lt;hex&gt;
 

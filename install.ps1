@@ -58,9 +58,9 @@ $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Backup = Join-Path (Join-Path $Claude 'workflow-backups') $Stamp
 $VersionFile = Join-Path $Src 'VERSION'
 $Version = if (Test-Path $VersionFile) { (Get-Content $VersionFile -TotalCount 1 -Encoding UTF8).Trim() } else { 'unknown' }
-$Ours = 'bbq','brain','cook','deep','delusional-goals','design','dream','initiate','palette','playbook','review','preship','status','wrapped','write'
+$Ours = 'bbq','brain','cook','deep','delusion','design','dream','initiate','palette','playbook','review','preship','status','wrapped','write'
 # skills we renamed, old = new. claude code has a built-in /ship, so a skill named ship never loads
-$Renamed = [ordered]@{ 'ship' = 'preship' }
+$Renamed = [ordered]@{ 'ship' = 'preship'; 'delusional-goals' = 'delusion' }
 $script:Did = @(); $script:Skipped = @(); $script:Moved = @()
 $script:NewMan = [ordered]@{}
 
@@ -345,7 +345,11 @@ foreach ($old in @($Renamed.Keys)) {
   if ($edited.Count) {
     $names = $edited -join ' '
     if (-not ($Force -or ((-not $Yes) -and (Ask "$rel has your edits ($names). it is /$new now. move it to workflow-backups\?")))) {
-      $script:Skipped += "${rel}: you edited $names. kept yours. it is /$new now and claude code has a built-in /$old, so yours does not load. your additions go in ~/.claude/RULES.local.md under ``before /preship:``, then -Force moves the old folder to workflow-backups\"
+      if ($old -eq 'ship') {
+        $script:Skipped += "${rel}: you edited $names. kept yours. it is /$new now and claude code has a built-in /$old, so yours does not load. your additions go in ~/.claude/RULES.local.md under ``before /preship:``, then -Force moves the old folder to workflow-backups\"
+      } else {
+        $script:Skipped += "${rel}: you edited $names. kept yours. it is /$new now and yours still loads beside it. your additions go in ~/.claude/RULES.local.md, then -Force moves the old folder to workflow-backups\"
+      }
       continue
     }
   }

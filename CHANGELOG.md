@@ -2,6 +2,14 @@
 
 newest first. the installer prints the version it had and the one it wrote.
 
+## 2.0.3
+
+- **`/delusion` is a way to stop agents underachieving, not a number trick.** it was `delusional-goals`. the brief sets the bar past the safe answer, makes the agent say what the ideal looks like and weigh two approaches before it codes, takes "impossible" only with proof, and keeps the guards (tests frozen, measured, behavior the same). a number to move is one case of it.
+- **off by default.** it costs about 10 times a plain ask, which a plan with usage limits feels. type `/delusion` for one task, or put `delusion: yes` under `## how you decide` in `RULES.local.md` and every build and deep lane briefs its builders this way. setup asks once.
+- **measured on a small bench**, 2 runs per arm, opus: on a slow python function, the plain ask got 33 to 44x, the 2.0.2 brief 110 to 125x, `/delusion` 142 to 287x, all with identical output and hidden checks passing. it costs about what the 2.0.2 brief did (1 to 1.7 usd a run against 0.1 for plain). on a small spec task both arms run (plain and new) passed all 19 hidden checks, so the gain beyond numbers is untested. two runs is a smoke test, not a study.
+- **the installer moves the old `delusional-goals` folder out**, like `ship` before it. edited, it stays, named, and still loads beside `/delusion`.
+- fixes from the 2.0.2 review: the claim is the worst of 3 runs (slowest, most expensive, biggest), a paid run is never rerun without a yes, the source links the reel and says the 104 to 130x came from its three conditions, and the installer test upgrades from v2.0.1 and v2.0.2.
+
 ## 2.0.2
 
 - **`delusional-goals`.** a speed, cost or size task gets an absurd number (10x, 100x, half the cost) and four guards: show the floor with a profile if it is impossible, the tests are frozen, three runs before and after with the slowest counted, the output stays identical. from a public demo where the number with guards beat both the plain ask and the number alone. cook's finish line and builder briefs use it whenever there is a number to move.
