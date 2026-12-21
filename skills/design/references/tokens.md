@@ -1,6 +1,6 @@
 # tokens
 
-copy a whole set, do not mix sets. a project that ships tokens keeps them: read them from the code into `brand.md`. this file gives the shape every set should have and a neutral starter for a project with none.
+part of `design`. copy a whole set, do not mix sets. a project that ships tokens keeps them: read them from the code into `brand.md`. this file gives the shape every set should have and a neutral starter for a project with none.
 
 ## the shape of a set
 

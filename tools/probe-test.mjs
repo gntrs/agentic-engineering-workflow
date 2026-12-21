@@ -6,7 +6,7 @@
 //     node tools/probe-test.mjs http://localhost:3000 / /login
 //
 //   node tools/probe-test.mjs
-//     the self-test. serves tools/probe-test/ on a local port, opens it in headless chromium,
+//     the self-test. serves test/fixtures/probe-test/ on a local port, opens it in headless chromium,
 // loads the probe the same way you would paste it into a console, and sweeps:
 //   planted.html  a 30 px button (caught on phones), a 20 px button, a 3200 px strip, a table in a sideways scroller and a link cut off by an
 //                 overflow-x hidden wrapper, 10 px text next to an icon, a fixed height card hiding its link.
@@ -49,7 +49,7 @@ import { dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const pages = join(here, 'probe-test');
+const pages = join(here, '..', 'test', 'fixtures', 'probe-test');
 // the probe that runs is always the one next to this file, so updating the workflow updates every project.
 // a project's own copy (tools/responsive-probe.js, run from the project root) only lends its SIZES list.
 const probePath = join(here, 'responsive-probe.js');
@@ -170,7 +170,7 @@ if (target) {
 }
 
 if (!existsSync(join(pages, 'host.html'))) {
-  console.error('the self-test needs a clone of the workflow repo (tools/probe-test/ is not here). to sweep your app: node probe-test.mjs <url> [paths...]');
+  console.error('the self-test needs a clone of the workflow repo (test/fixtures/probe-test/ is not here). to sweep your app: node probe-test.mjs <url> [paths...]');
   process.exit(2);
 }
 

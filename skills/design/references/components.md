@@ -1,15 +1,13 @@
 # components that hold up
 
-the mechanics of common parts: what breaks them and how big they must be. the look (colors, radius, blur amounts, sizes) comes from `brand.md` and from the ref for that surface, never from here. build a part only when the kit or the surface's ref has it; if the project already has the component in code, copy from the file. a value the brand lacks goes under its `## proposed`. liquid glass components (glisse) only when the user asks: [glass.md](glass.md).
+part of `design`: what breaks common parts and how big they must be. the look (colors, radius, blur, sizes) comes from `brand.md` and the surface's ref, never from here. build a part only when the kit or the ref has it, copied from the project's file when it exists. glisse only on request: [glass.md](glass.md).
 
 ## a glass header, when the brand or the ref has one
 
 - links in the middle only when they fit, no nav row on phones.
 - fixed, not sticky: a sticky element's backdrop is not the scrolling page in every engine, and the blur goes flat.
-- no `isolation` on it, an isolated element has nothing behind it to blur.
-- no band of transparent header above or below the pill, text would scroll through it.
-- more opaque where blur is costly or weak.
-- header at most 56px on a phone.
+- no `isolation` on it: an isolated element has nothing behind it to blur.
+- no transparent band above or below the pill, text would scroll through it. more opaque where blur is costly or weak.
 
 ## glass on content
 
@@ -19,10 +17,8 @@ the mechanics of common parts: what breaks them and how big they must be. the lo
 
 ## segmented control with a sliding pill
 
-- the answer to separate tab buttons on a phone.
 - a pill slides to the active item by `translateX(calc(var(--i) * 100%))`, with the brand's ease.
-- buttons at least 44px tall on phones. labels muted ink, ink when on.
-- a 32px design system segment fails the phone gate as written. make the hit area 44.
+- labels muted ink, ink when on. a 32px design system segment fails the phone gate as written: make the hit area 44.
 
 ## cards, radius, inset
 
@@ -39,6 +35,5 @@ the mechanics of common parts: what breaks them and how big they must be. the lo
 
 ## buttons
 
-- primary: accent fill, accent ink text, 44px, one per screen.
-- hover lifts 1px, `:active` `scale(.97)` placed after the hover rules so a press wins. hover inside `@media (hover: hover)`.
-- a 40px look goes inside a 44px box with padding. a `::before` hit area is invisible to the probe, so it fails the sweep.
+- primary: accent fill, accent ink text, one per screen.
+- hover lifts 1px, `:active` `scale(.97)` after the hover rules so a press wins. hover inside `@media (hover: hover)`.

@@ -34,7 +34,7 @@ paste this into your agent:
 set up https://github.com/gntrs/workflow
 ```
 
-it reads [SETUP.md](SETUP.md), asks seven things once and fits it to your machine.
+it reads [SETUP.md](SETUP.md), asks once and fits it to your machine.
 
 ### mac and linux
 
@@ -85,13 +85,13 @@ not a lane, its own door: **the grill** (`/bbq`), for when it has to exist tonig
 
 ## the commands
 
-### <img src="assets/poses/cook.png" width="96" align="absmiddle" alt="the chef stirring a pot"> /cook &lt;task&gt;
+### <img src="skills/wrapped/assets/cook.png" width="96" align="absmiddle" alt="the chef stirring a pot"> /cook &lt;task&gt;
 
 the one door. it picks the lane, the models and how many agents. [skills/cook](skills/cook/SKILL.md)
 
 <img src="assets/memes/bro-cook.jpg" width="360" alt="meme: a cat on the stove, who let bro cook">
 
-### <img src="assets/poses/think.png" width="96" align="absmiddle" alt="the chef thinking"> slow cook (/deep)
+### <img src="skills/wrapped/assets/think.png" width="96" align="absmiddle" alt="the chef thinking"> slow cook (/deep)
 
 for work that fights back, or runs while you sleep. research first, then a plan in a file you read, then a long run that survives a compact. [skills/deep](skills/deep/SKILL.md)
 
@@ -99,23 +99,23 @@ for work that fights back, or runs while you sleep. research first, then a plan 
 
 fast, hot, a bit burnt. for a hackathon, a prototype, a quick try. no questions, no plan to approve: it picks a time box, builds the demo path end to end first, fakes the slow parts behind one seam, splits builders by surface, reviews itself, and hands back what works, what is faked and the shortcuts it took. one yes at the end commits it and, if a host is logged in, puts up a preview link. nothing leaves before that. [skills/bbq](skills/bbq/SKILL.md)
 
-### <img src="assets/poses/tray.png" width="96" align="absmiddle" alt="the chef carrying a tray"> serve (/preship)
+### <img src="skills/wrapped/assets/tray.png" width="96" align="absmiddle" alt="the chef carrying a tray"> serve (/preship)
 
 prints the exact text that would go public, every file, the real test output and your hand tests. then it waits. nothing leaves without your yes, not even a commit. [skills/preship](skills/preship/SKILL.md)
 
-### <img src="assets/poses/taste.png" width="96" align="absmiddle" alt="the chef tasting from a spoon"> taste test (/review)
+### <img src="skills/wrapped/assets/taste.png" width="96" align="absmiddle" alt="the chef tasting from a spoon"> taste test (/review)
 
 a fresh agent reads the work, your exact words and your taste file, then says ship it, fix these, or bin it. cook runs it on its own, you only call it for a second look. [skills/review](skills/review/SKILL.md)
 
-### <img src="assets/poses/thumbs.png" width="96" align="absmiddle" alt="the chef giving a thumbs up"> /status
+### <img src="skills/wrapped/assets/thumbs.png" width="96" align="absmiddle" alt="the chef giving a thumbs up"> /status
 
 done? pushed? merged? five lines, no essay. [skills/status](skills/status/SKILL.md)
 
-### <img src="assets/poses/wave.png" width="96" align="absmiddle" alt="the chef waving"> prep the kitchen (/initiate)
+### <img src="skills/wrapped/assets/wave.png" width="96" align="absmiddle" alt="the chef waving"> prep the kitchen (/initiate)
 
 once per repo. private notes in `.claude/` that never get committed. [skills/initiate](skills/initiate/SKILL.md)
 
-### <img src="assets/poses/sleepy.png" width="96" align="absmiddle" alt="the chef asleep"> recipe book (/brain) and /dream
+### <img src="assets/sleepy.png" width="96" align="absmiddle" alt="the chef asleep"> recipe book (/brain) and /dream
 
 optional. one notes vault every repo writes to, tidied while you're away. [skills/brain](skills/brain/SKILL.md) · [skills/dream](skills/dream/SKILL.md)
 
@@ -179,7 +179,7 @@ say what you want in one line, then what you like and what you never want, the e
 6. **a reviewer predicts your no** and checks the screen against your brand and its reference before you look.
 7. **you pick by marking.** no look agreed yet: a private board of 20 to 40 real refs, each one right, wrong or a note, marked on your phone. the brief quotes your marks word for word and what you marked wrong is the avoid list. [whiteboard.md](skills/design/references/whiteboard.md)
 8. **two no's, three new pages.** a screen rejected twice is not patched again: three builders try three different layouts, a reviewer picks one and fixes what you'd still reject, you see one.
-9. **less, and measured at every size.** every round ends with "what can still go?", and [responsive-probe.js](tools/responsive-probe.js) catches sideways scroll, tiny text and buttons too small to tap.
+9. **less, and measured at every size.** every round ends with "what can still go?", and [probe-test.mjs](tools/probe-test.mjs) lays the page out at every size with [the probe](tools/responsive-probe.js) and catches sideways scroll, tiny text and buttons too small to tap.
 10. **a video of the real run.** [record.mjs](tools/record.mjs) records a scroll, wheel or drag walk to a video and checks it moved.
 
 want apple's liquid glass on one screen? ask for glisse by name. it is never added on its own, and it stays on the screen you asked for. [glass.md](skills/design/references/glass.md)
@@ -207,12 +207,10 @@ say yes in setup and you get `~/vault`, an obsidian folder where every repo keep
 - [pstack](https://github.com/ericlitman/open-pstack) (mit) is the engine underneath. optional, installed as a plugin, never copied in.
 - [glisse](https://github.com/0kzh/glisse) (mit) is the liquid glass the design skill uses when you ask for it. never installed on its own.
 - the slow cook follows dex horthy's talk "no vibes allowed": the context window is the lever, so progress goes into files.
-- `/wrapped` uses [allo](https://allo.joshpuckett.me/) (sil open font license), loaded from jsdelivr, and three blank meme templates from imgflip. a fan project, not made by or tied to anthropic or spotify.
-- the meme images, here and in `skills/wrapped/assets/`, belong to their owners and are not covered by the mit license.
+- `/wrapped` uses [allo](https://allo.joshpuckett.me/) (sil open font license), loaded from jsdelivr. a fan project, not made by or tied to anthropic or spotify.
+- the memes: the ones in this readme (`assets/memes/`) are from pinterest, the three in `skills/wrapped/assets/` are blank templates from imgflip. they belong to whoever made them and are not covered by the mit license. open an issue and one comes down.
 - the font is [figtree](https://github.com/erikdkennedy/figtree) (sil open font license, [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 
 ## license
 
 [mit](LICENSE)
-
-<!-- the memes are from pinterest. they belong to whoever made them, open an issue and one comes down. -->

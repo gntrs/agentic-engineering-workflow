@@ -6,7 +6,7 @@
 #   --with-pstack                   also install the pstack plugin (needs the claude cli)
 #   --with-brain                    also install /brain, /dream and create ~/vault from brain-template/
 #   --with-permissions              also make claude code ask before every push, merge, pr, release and deploy command
-#   --with-hooks                    also add the hook that installs missing node_modules (needs jq)
+#   --with-hooks                    also add the hook that installs missing node_modules (needs jq and node)
 #   --with-shadow-check             also add the session start hook that says when a built-in command hides one of your skills (needs node)
 #   --gitignore                     also add the notes files to your global gitignore
 #   an agent (no terminal) gets no prompts: pass every --with-*/--no-* flag you want.
@@ -41,7 +41,7 @@ for a in "$@"; do
     --no-gitignore) GITIGNORE=0 ;;
     --with-shadow-check) SHADOW=1 ;;
     --no-shadow-check) SHADOW=0 ;;
-    -h|--help) sed -n 2,21p "$0"; exit 0 ;;
+    -h|--help) awk 'NR>1 && !/^#/{exit} NR>1' "$0" 2>/dev/null || echo "the flags are at the top of install.sh"; exit 0 ;;
     *) echo "unknown flag: $a"; exit 2 ;;
   esac
 done
@@ -70,14 +70,32 @@ if [ "$SRC" = "$HOME/.claude/workflow" ] && [ -d "$SRC/.git" ] && [ -z "${WORKFL
   fi
 fi
 
+# what gets installed: one list, setup/files.txt, read by both installers and the tests
+LIST="$SRC/setup/files.txt"
+if [ ! -f "$LIST" ]; then
+  # a clone from before the list: its own installer matches its own files
+  if [ -f "$SRC/install.sh" ] && [ -z "${WORKFLOW_NO_LIST:-}" ]; then WORKFLOW_NO_LIST=1 exec bash "$SRC/install.sh" "$@"; fi
+  echo "no $LIST, so the source is incomplete. update it (git -C \"$SRC\" pull) or clone it again"; exit 1
+fi
+list() { awk -v k="$1" '{sub(/\r$/,"")} $1==k{print $2}' "$LIST"; } # list KIND -> the names of that kind, one a line
+SKILLS="$(list skill)" TOOLS="$(list tool)" PSTACK_FILES="$(list pstack)" PSTACK_ONCE="$(list pstack-once)" NOTES="$(list notes)" RETIRED="$(list retired)"
+OPTIONAL="$(awk '{sub(/\r$/,"")} $1=="skill" && $3=="optional"{print $2}' "$LIST")" # brain and dream: only with --with-brain or when already there
+RENAMED="$(awk '{sub(/\r$/,"")} $1=="renamed"{print $2":"$3}' "$LIST")" # old:new
+is_optional() { case " $(echo $OPTIONAL) " in *" $1 "*) return 0 ;; esac; return 1; }
+
 CLAUDE_DIR="$HOME/.claude"
 MANIFEST="$CLAUDE_DIR/workflow-manifest"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$CLAUDE_DIR/workflow-backups/$STAMP"
 VERSION="$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
-OURS="bbq brain cook deep delusion design dream initiate palette playbook review preship status wrapped write"
-# skills we renamed, old:new. claude code has a built-in /ship, so a skill named ship never loads
-RENAMED="ship:preship delusional-goals:delusion"
+HOOK="$CLAUDE_DIR/hooks/ensure-node-modules.sh"
+# the hook's command line: the bare path, quoted for the shell when it holds a space or another special character
+hook_cmd() {
+  case "$HOOK" in
+    *[!A-Za-z0-9_./~+:@%,-]*) printf "'%s'" "$(printf '%s' "$HOOK" | sed "s/'/'\\\\''/g")" ;;
+    *) printf '%s' "$HOOK" ;;
+  esac
+}
 did=() skipped=() moved=()
 NEWMAN="$(mktemp)"; trap 'rm -f "$NEWMAN"' EXIT
 
@@ -169,14 +187,14 @@ write_manifest() {
   mv "$out" "$MANIFEST"
 }
 groups() { # every "src|rel" the installer keeps up to date and that is installed here
-  local dir name f
+  local name f
   echo "$SRC/rules/RULES.md|RULES.md"
-  for dir in "$SRC"/skills/*/; do
-    name="$(basename "$dir")"; [ -d "$CLAUDE_DIR/skills/$name" ] && pairs_of "${dir%/}" "skills/$name"
+  for name in $SKILLS; do
+    [ -d "$CLAUDE_DIR/skills/$name" ] && pairs_of "$SRC/skills/$name" "skills/$name"
   done
-  for f in responsive-probe.js probe-test.mjs brand-check.mjs ref-read.mjs ref-check.mjs record.mjs limits.mjs shadow-check.mjs; do echo "$SRC/tools/$f|tools/$f"; done
-  if [ -d "$CLAUDE_DIR/skills/pstack" ]; then for f in install.sh README.md; do echo "$SRC/pstack/$f|skills/pstack/$f"; done; fi
-  [ -e "$CLAUDE_DIR/hooks/ensure-node-modules.sh" ] && echo "$SRC/setup/hooks/ensure-node-modules.sh|hooks/ensure-node-modules.sh"
+  for f in $TOOLS; do echo "$SRC/tools/$f|tools/$f"; done
+  if [ -d "$CLAUDE_DIR/skills/pstack" ]; then for f in $PSTACK_FILES; do echo "$SRC/pstack/$f|skills/pstack/$f"; done; fi
+  [ -e "$HOOK" ] && echo "$SRC/setup/hooks/ensure-node-modules.sh|hooks/ensure-node-modules.sh"
   return 0
 }
 settings_merge() { # settings_merge LABEL FRAGMENT [KEY=VALUE]
@@ -211,6 +229,9 @@ if [ "$MODE" = status ]; then
   for pair in $RENAMED; do
     [ -d "$CLAUDE_DIR/skills/${pair%%:*}" ] && echo "renamed:   skills/${pair%%:*} is skills/${pair#*:} now. the installer moves the old folder out unless you edited it"
   done
+  for rel in $RETIRED; do
+    [ -f "$CLAUDE_DIR/$rel" ] && echo "retired:   $rel is no longer shipped. the installer moves it out unless you edited it"
+  done
   echo "$behind files behind the source, $edited edited by you. run the installer to update the ones you did not edit."
   exit 0
 fi
@@ -225,14 +246,16 @@ if [ "$MODE" = uninstall ]; then
     elif [ "$(sha "$CLAUDE_DIR/$d")" = "$h" ]; then n=$((n+1)); backup "$d"
     else kept+=("$d"); fi
   done < <(grep -v '^#' "$MANIFEST")
-  hook="$CLAUDE_DIR/hooks/ensure-node-modules.sh"
   if [ $DRY -eq 0 ]; then
-    # the hook file is gone: take its entry out of settings.json too, or every command would call a missing file
-    if [ ! -e "$hook" ] && [ -f "$CLAUDE_DIR/settings.json" ] && command -v node >/dev/null 2>&1 \
-      && [ "$(node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --check --set "__HOOK__=$hook" 2>/dev/null)" = changed ]; then
-      mkdir -p "$BACKUP"; cp "$CLAUDE_DIR/settings.json" "$BACKUP/settings.json"
-      node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --set "__HOOK__=$hook" >/dev/null
-    fi
+    # the hook file is gone: take its entry out of settings.json too, or every command would call a missing file.
+    # both spellings: the quoted one, and the bare one an older version wrote for a home with a space in it
+    for cmd in "$(hook_cmd)" "$HOOK"; do
+      if [ ! -e "$HOOK" ] && [ -f "$CLAUDE_DIR/settings.json" ] && command -v node >/dev/null 2>&1 \
+        && [ "$(node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --check --set "__HOOK__=$cmd" 2>/dev/null)" = changed ]; then
+        mkdir -p "$BACKUP"; [ -f "$BACKUP/settings.json" ] || cp "$CLAUDE_DIR/settings.json" "$BACKUP/settings.json"
+        node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --set "__HOOK__=$cmd" >/dev/null
+      fi
+    done
     # the same for the shadow check: its tool is gone, so its session start hook goes too
     tool="$CLAUDE_DIR/tools/shadow-check.mjs"
     if [ ! -e "$tool" ] && [ -f "$CLAUDE_DIR/settings.json" ] && command -v node >/dev/null 2>&1 \
@@ -269,7 +292,7 @@ GITIGNORE="$(opt "$GITIGNORE" "add the per repo notes files (.claude/CLAUDE.md, 
 run mkdir -p "$CLAUDE_DIR/skills" "$CLAUDE_DIR/tools"
 
 # 0. older versions left <name>.bak-<date> copies inside skills/, where they can load as a second skill. move them out
-for n in $OURS $(for p in $RENAMED; do echo "${p%%:*}"; done); do
+for n in $SKILLS $(for p in $RENAMED; do echo "${p%%:*}"; done); do
   for old in "$CLAUDE_DIR/skills/$n".bak-*; do
     [ -e "$old" ] || continue
     backup "skills/$(basename "$old")"; moved+=("skills/$(basename "$old") (an old backup)")
@@ -298,10 +321,9 @@ add_line "@RULES.md"
 add_line "@RULES.local.md"
 
 # 3. skills
-for dir in "$SRC"/skills/*/; do
-  name="$(basename "$dir")"
-  case "$name" in brain|dream) [ "$BRAIN" = 1 ] || [ -d "$CLAUDE_DIR/skills/$name" ] || continue ;; esac
-  install_group "skills/$name" "${dir%/}" "skills/$name"
+for name in $SKILLS; do
+  if is_optional "$name"; then [ "$BRAIN" = 1 ] || [ -d "$CLAUDE_DIR/skills/$name" ] || continue; fi
+  install_group "skills/$name" "$SRC/skills/$name" "skills/$name"
 done
 
 # 3b. a skill we renamed: the old folder is moved out when every file in it is one we shipped.
@@ -332,12 +354,25 @@ for pair in $RENAMED; do
 done
 
 # 4. the size sweep probe, its runner, the brand check, the ref reader and its gate, the recorder, and the budget check
-for t in responsive-probe.js probe-test.mjs brand-check.mjs ref-read.mjs ref-check.mjs record.mjs limits.mjs shadow-check.mjs; do
+for t in $TOOLS; do
   install_group "tools/$t" "$SRC/tools/$t" "tools/$t"
 done
 
+# 4b. a file an older version installed and this one no longer ships: moved out when it is one we shipped, kept and named when you edited it
+for rel in $RETIRED; do
+  [ -f "$CLAUDE_DIR/$rel" ] || continue
+  if linked "$rel"; then skipped+=("$rel: retired, a link to your own copy, left alone"); continue; fi
+  h="$(sha "$CLAUDE_DIR/$rel")"
+  if [ "$h" = "$(recorded "$rel")" ] || known "$h"; then moved+=("$rel (retired)")
+  elif [ $FORCE -eq 1 ] || { [ $YES -eq 0 ] && ask "$rel is no longer shipped and has your edits. move it to workflow-backups/?"; }; then moved+=("$rel (retired, your edits)")
+  else skipped+=("$rel: retired, no longer shipped, but you edited it. kept yours. --force moves it to workflow-backups/"); continue; fi
+  backup "$rel"
+  # the folders it leaves empty go too, never skills/, tools/ or hooks/ themselves
+  d="$(dirname "$rel")"
+  while [ $DRY -eq 0 ] && case "$d" in */*) true ;; *) false ;; esac && rmdir "$CLAUDE_DIR/$d" 2>/dev/null; do d="$(dirname "$d")"; done
+done
+
 # 5. optional: keep the per repo notes files out of every repo. exact paths, never all of .claude/
-NOTES=".claude/CLAUDE.md .claude/log.md .claude/tbd.md .claude/taste.md .claude/brand.md .claude/plans/ .claude/research/ .claude/sql/ .claude/run/ .claude/videos/"
 if [ "$GITIGNORE" = 1 ] && command -v git >/dev/null; then
   gi="$(git config --global core.excludesFile || true)"
   [ -z "$gi" ] && gi="$HOME/.gitignore_global"
@@ -359,8 +394,14 @@ if [ "$HOOKS" = 1 ]; then
   if ! command -v jq >/dev/null 2>&1; then skipped+=("the node_modules hook: needs jq on PATH")
   else
     install_group "hooks/ensure-node-modules.sh" "$SRC/setup/hooks/ensure-node-modules.sh" "hooks/ensure-node-modules.sh"
-    [ $DRY -eq 1 ] || chmod +x "$CLAUDE_DIR/hooks/ensure-node-modules.sh" 2>/dev/null || true
-    settings_merge "settings.json: the node_modules hook" "$SRC/setup/hooks.json" "__HOOK__=$CLAUDE_DIR/hooks/ensure-node-modules.sh"
+    [ $DRY -eq 1 ] || chmod +x "$HOOK" 2>/dev/null || true
+    # an older version registered the bare path even with a space in it, which the shell splits: take that entry out first
+    if [ "$(hook_cmd)" != "$HOOK" ] && [ $DRY -eq 0 ] && [ -f "$CLAUDE_DIR/settings.json" ] && command -v node >/dev/null 2>&1 \
+      && [ "$(node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --check --set "__HOOK__=$HOOK" 2>/dev/null)" = changed ]; then
+      mkdir -p "$BACKUP"; cp "$CLAUDE_DIR/settings.json" "$BACKUP/settings.json"
+      node "$SRC/setup/merge-settings.mjs" "$CLAUDE_DIR/settings.json" "$SRC/setup/hooks.json" --remove --set "__HOOK__=$HOOK" >/dev/null
+    fi
+    settings_merge "settings.json: the node_modules hook" "$SRC/setup/hooks.json" "__HOOK__=$(hook_cmd)"
   fi
 fi
 
@@ -372,13 +413,15 @@ fi
 
 # 8. optional: pstack
 if [ "$PSTACK" = 1 ] || [ -d "$CLAUDE_DIR/skills/pstack" ]; then
-  for f in install.sh README.md; do
+  for f in $PSTACK_FILES; do
     install_group "skills/pstack/$f" "$SRC/pstack/$f" "skills/pstack/$f"
   done
   # models.md holds your model names: created once, never written again
-  if [ ! -e "$CLAUDE_DIR/skills/pstack/models.md" ]; then
-    run cp "$SRC/pstack/models.md" "$CLAUDE_DIR/skills/pstack/models.md"; did+=("skills/pstack/models.md (yours from now on)")
-  fi
+  for f in $PSTACK_ONCE; do
+    if [ ! -e "$CLAUDE_DIR/skills/pstack/$f" ]; then
+      run cp "$SRC/pstack/$f" "$CLAUDE_DIR/skills/pstack/$f"; did+=("skills/pstack/$f (yours from now on)")
+    fi
+  done
 fi
 if [ "$PSTACK" = 1 ]; then
   if command -v claude >/dev/null; then run bash "$CLAUDE_DIR/skills/pstack/install.sh"

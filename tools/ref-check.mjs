@@ -16,7 +16,7 @@
 //     exits 0 when clean (warnings allowed), 1 on any fail, 2 on a usage error or a missing file.
 //
 //   node tools/ref-check.mjs --self-test
-//     (in the workflow repo only) runs the fixtures in tools/ref-test/: each must report exactly
+//     (in the workflow repo only) runs the fixtures in test/fixtures/ref-test/: each must report exactly
 //     its planted fails and warns, and the cli must exit 0, 1 and 2 where it should.
 
 import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -119,9 +119,9 @@ function report({ findings, sources, components }) {
 }
 
 function selfTest() {
-  const dir = join(here, 'ref-test');
+  const dir = join(here, '..', 'test', 'fixtures', 'ref-test');
   if (!existsSync(join(dir, 'brand-clean.md'))) {
-    console.error('the self-test needs a clone of the workflow repo (tools/ref-test/ is not here). to check a brand: node ref-check.mjs <brand.md>');
+    console.error('the self-test needs a clone of the workflow repo (test/fixtures/ref-test/ is not here). to check a brand: node ref-check.mjs <brand.md>');
     return 2;
   }
   const repo = dirname(here);

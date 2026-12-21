@@ -41,8 +41,8 @@
 //     property: `radius: 25 distinct, 4 in brand, 61% of uses off brand`.
 //
 //   node tools/brand-check.mjs --self-test
-//     (in the workflow repo only: a project copy has no tools/brand-test/)
-//     runs against tools/brand-test/: every planted file must report exactly its planted
+//     (in the workflow repo only: a project copy has no test/fixtures/brand-test/)
+//     runs against test/fixtures/brand-test/: every planted file must report exactly its planted
 //     hits, proposed.css must report only proposed values, clean.css and clean.tsx nothing,
 //     a planted token file must be caught and a clean one pass, a brand.md missing status:
 //     and tokens: must warn twice, and the audit of brand-test/audit/ must count its
@@ -950,9 +950,9 @@ function report({ hits, proposed, checked }) {
 // ---------- self test
 
 function selfTest() {
-  const dir = join(here, 'brand-test');
+  const dir = join(here, '..', 'test', 'fixtures', 'brand-test');
   if (!existsSync(join(dir, 'brand.md'))) {
-    console.error('the self-test needs a clone of the workflow repo (tools/brand-test/ is not here). to check your app: node brand-check.mjs <brand.md> [files]');
+    console.error('the self-test needs a clone of the workflow repo (test/fixtures/brand-test/ is not here). to check your app: node brand-check.mjs <brand.md> [files]');
     return 2;
   }
   const run = (names, brandFile = 'brand.md') => check(join(dir, brandFile), names.map((n) => join(dir, n)), { warn: console.error });

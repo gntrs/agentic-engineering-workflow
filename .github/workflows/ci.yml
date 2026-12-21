@@ -22,20 +22,28 @@ jobs:
           node-version: 20
       - name: install.sh, fresh, upgrade, edits, uninstall
         if: runner.os != 'Windows'
-        run: bash scripts/test-install.sh
+        run: bash test/install.sh
       - name: install.ps1, the same cases
         shell: bash
-        run: bash scripts/test-install.sh ps1
+        run: bash test/install.sh ps1
   check:
     name: check and tool self tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the known hashes check reads every version of every shipped file
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: bash scripts/check.sh   # the private name scan is skipped here: its list is never committed
+      # the private name scan is skipped here: its list is never committed.
+      # a change to VERSION is a release: then setup/known-hashes.txt must hold every shipped file too
+      - name: check (--release when VERSION changed)
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- VERSION 2>/dev/null; then bash scripts/check.sh; else bash scripts/check.sh --release; fi
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg

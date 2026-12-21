@@ -9,7 +9,7 @@ researchers, one disjoint beat each      pstack `swarm`, or plain agents, read o
   -> 1 synthesiser                       writes the thing the user actually reads
 ```
 
-the researchers run as a rolling window under the cap in `cook`, so it takes longer on a small machine; the shape does not change. `why` and `how` replace a researcher when the question is about the user's own code.
+the researchers run as a rolling window under cook's cap, so a small machine takes longer; the shape does not change. `why` and `how` replace a researcher when the question is about the user's own code.
 
 ## measure what the user already has before searching the web
 
@@ -29,4 +29,4 @@ when the swarm finds something that contradicts work already done (an existing p
 
 ## output, non negotiable
 
-verdict in the first sentence, tables carry every number with a source column, zero em dashes, and exactly one closing section called "your move" with at most three things only the user can do this week. written per `write`.
+verdict in the first sentence, tables carry every number with a source column, and exactly one closing section called "your move" with at most three things only the user can do this week. written per `write`.

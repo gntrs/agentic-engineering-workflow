@@ -1,0 +1,58 @@
+# the one list of what this repo installs. install.sh, install.ps1, test/install.sh, bench/run.mjs and scripts/check.sh read it,
+# and check.sh holds README.md, SETUP.md, AGENTS.md, llms.txt and the initiate skill to it. change it here, nowhere else.
+# (not to be confused with ~/.claude/workflow-manifest, the installer's record of what it installed and their hashes.)
+# one entry a line, words split by spaces: <kind> <name> [<more>]. a line starting with # is a comment.
+#
+#   skill NAME [optional]  skills/NAME goes to ~/.claude/skills/NAME. optional: only with --with-brain, or when it is already there
+#   tool FILE              tools/FILE goes to ~/.claude/tools/FILE
+#   renamed OLD NEW        a skill we renamed: the installer moves an untouched ~/.claude/skills/OLD out, and names an edited one
+#   pstack FILE            pstack/FILE goes to ~/.claude/skills/pstack/FILE, with --with-pstack or when that folder is there
+#   pstack-once FILE       pstack/FILE is created once at ~/.claude/skills/pstack/FILE, then it is the user's and never written again
+#   notes PATH             a per repo notes path: --gitignore adds it to the global gitignore, /initiate to .git/info/exclude
+#   retired PATH           a file an older version installed at ~/.claude/PATH and this one no longer ships: moved to workflow-backups/
+#                          when its hash is one we shipped (the installed record or setup/known-hashes.txt), kept and named when edited
+
+skill bbq
+skill brain optional
+skill cook
+skill deep
+skill delusion
+skill design
+skill dream optional
+skill initiate
+skill palette
+skill playbook
+skill preship
+skill review
+skill status
+skill wrapped
+skill write
+
+tool responsive-probe.js
+tool probe-test.mjs
+tool brand-check.mjs
+tool ref-read.mjs
+tool ref-check.mjs
+tool record.mjs
+tool limits.mjs
+tool shadow-check.mjs
+
+# claude code has a built-in /ship, so a skill named ship never loads
+renamed ship preship
+renamed delusional-goals delusion
+
+pstack install.sh
+pstack README.md
+pstack-once models.md
+
+notes .claude/CLAUDE.md
+notes .claude/log.md
+notes .claude/tbd.md
+notes .claude/taste.md
+notes .claude/brand.md
+notes .claude/plans/
+notes .claude/research/
+notes .claude/sql/
+notes .claude/run/
+notes .claude/videos/
+notes .claude/refs/
