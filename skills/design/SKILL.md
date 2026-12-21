@@ -41,7 +41,7 @@ each step removes a "no" before it is said. [references/loop.md](references/loop
 2. **their words verbatim,** typos and caps kept. never soften "this looks cheap".
 3. **the look is the question:** wide open, the whiteboard ([references/whiteboard.md](references/whiteboard.md)); else 2 or 3 live options on one real screen. a new screen in a confirmed brand skips to 5.
 4. **the user picks.** iterate on the pick, never branch for a fix. the pick goes into `brand.md`.
-5. **one fresh builder per surface,** own files, one shared brief.
+5. **one fresh builder per surface,** own files, one shared brief. fresh: no earlier round to defend.
 6. **the fast tier** on every change.
 7. **a fresh reviewer predicts the "no"** per [the reviewer brief](references/loop.md#reviewer-brief), never told your story of the build. this is cook's lane review for a ui surface: `/review` with this brief as its prompt, returned in `/review`'s format.
 8. **builders fix findings in parallel,** own files, then the fast tier.
@@ -89,7 +89,7 @@ before the first token: [tokens.md](references/tokens.md). anything that moves: 
 - own layout under 640 px, not the desktop squeezed.
 - page overflow 0. targets 44 px under 640 wide, 24 px above, measured on the control's own box. no control outside the screen without a scroller between it and the page. text 12 px floor.
 - no section over 1.2 screens on a common phone (390x844), or 1.4 on the smallest (320x690).
-- **cook's two tiers, plus:** fast adds the probe at 3 sizes and the brand and ref checks. full is every probe size (1920 and 2560 included), chromium and webkit, every screen and state, `ref-check.mjs --ship`, and overflow, hidden sideways scrollers, small targets, tiny text, unreachable controls, console errors and `off-center` all 0.
+- **cook's two tiers, plus:** fast adds the probe at 3 sizes, the brand and ref checks, and no console errors. full is every probe size (1920 and 2560 included), chromium and webkit, every screen and state, `ref-check.mjs --ship`, and overflow, hidden sideways scrollers, small targets, tiny text, unreachable controls, console errors and `off-center` all 0.
 - commands, thresholds, no browser or native: [references/verify.md](references/verify.md) before the first sweep.
 
 ## done means

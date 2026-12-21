@@ -28,7 +28,7 @@ a taste file after a few weeks of real reactions. one person's picks, not rules:
 
 ## mascots and icons
 
-- mascots: one soft shape, one flat color, pill eyes, alive (blinks, follows the pointer), two or three directions to pick from. never clip art or an outlined hand drawn character, never over text.
+- mascots: one soft shape, one flat color, pill eyes, alive (blinks, follows the pointer), two or three directions to pick from. never clip art or an outlined hand drawn character, never off screen, never over text.
 - icons: one licensed outline web set, on controls only.
 
 ## previews
@@ -44,4 +44,4 @@ a taste file after a few weeks of real reactions. one person's picks, not rules:
 - less. "cut anything that doesn't tell me something", said three times on three screens.
 ```
 
-the refs that paid off for this person: high craft indie app pages alive without reveal on scroll; liquid glass for chrome only; minimal pro tools (calm greys, one radius, weight 500 headings with negative tracking, 8 percent hairlines) for "clean, professional"; simple aligned boxes and a readable round font for any dashboard.
+the refs that paid off for this person: high craft indie app pages, textures behind ui, alive without reveal on scroll; liquid glass for chrome only; minimal pro tools (calm greys, one radius, weight 500 headings with negative tracking, 8 percent hairlines) for "clean, professional"; simple aligned boxes and a readable round font, clean on first sight, for any dashboard.

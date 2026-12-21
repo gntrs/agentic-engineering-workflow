@@ -44,6 +44,8 @@ short: only what an agent gets wrong without it, never the file tree. cover, onl
 - one line naming which global skills apply. do not copy skill content in.
 - a `standing exceptions` heading, empty. only the user adds to it.
 
+no ai attribution anywhere in it.
+
 ## 4. the notes
 
 create, if missing, the files and shapes in `playbook` `references/notes.md`: the hub, the log with today's entry ("initiated", what is open), the tbd with the open items from step 2, `plans/`, `research/`. with the brain, link every existing brain note about this repo from the hub and give each a first line back to it. `.claude/sql/` only when there is a database, and it stays in `.claude/` even with a brain, because sql can carry real rows.
@@ -55,9 +57,10 @@ re run step 1's check after writing: `git status --short` shows none of the `.cl
 never one you made up, never hardcoded.
 
 1. read `git config user.name` and `git config user.email` (local, then global).
-2. both set: leave them, record them in `.claude/CLAUDE.md`.
+2. both set: leave them (except item 4), record them in `.claude/CLAUDE.md`.
 3. either empty: ask the user once which name and email this repo commits as, then set them locally.
-4. a push rejected because the email is private (github's "block command line pushes that expose my email"): offer the host's noreply address. on github it ends in `users.noreply.github.com`, shown under settings, emails; `gh api user --jq '.id,.login'` gives its two parts (`<id>+<login>@users.noreply.github.com`). set it locally only after a yes, and record it.
+4. the email set is a private address, not the host's noreply, and the remote is github: offer the noreply address (built as in the next item) before the first commit, not after a rejected push. set it locally only after a yes, and record it.
+5. a push rejected because the email is private (github's "block command line pushes that expose my email"): offer the host's noreply address. on github it ends in `users.noreply.github.com`, shown under settings, emails; `gh api user --jq '.id,.login'` gives its two parts (`<id>+<login>@users.noreply.github.com`). set it locally only after a yes, and record it.
 
 ## 6. tests, if there are none
 

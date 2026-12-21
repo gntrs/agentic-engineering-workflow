@@ -38,7 +38,7 @@ no `brand.md` yet means one of three states:
 
 ## filling it from what exists
 
-1. every token mapped to a role; one with none is reported unused, never quietly kept. a shadcn `globals.css` is a token file whose first change checks every token: map what it ships (card, popover, muted, border, ring, chart, sidebar) on day one, or list the unused under `## allow`. stock tailwind or an unthemed kit: its class keys go in the token column (`blue-600`, `rounded-lg`, `shadow-xs`).
+1. each value notes where it came from (file:line or url). every token mapped to a role; one with none is reported unused, never quietly kept. a shadcn `globals.css` is a token file whose first change checks every token: map what it ships (card, popover, muted, border, ring, chart, sidebar) on day one, or list the unused under `## allow`. stock tailwind or an unthemed kit: its class keys go in the token column (`blue-600`, `rounded-lg`, `shadow-xs`).
 2. every contrast cell a measured ratio, muted ink and type on the accent first.
 3. voice: real strings off the live product, not a description.
 4. `## do and don't`: only the owner's words, verbatim. empty beats invented.

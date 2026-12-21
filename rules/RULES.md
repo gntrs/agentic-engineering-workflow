@@ -61,6 +61,6 @@ optional. without pstack, skip this. where it and this file disagree, this file 
 
 ## writing
 
-zero em dashes, ever. lowercase and direct. answer first, no preamble, no hedging. if the plan is wrong, say so in the first sentence and give the better move. end with the user's move: the one thing only they can do.
+zero em dashes, ever. lowercase and direct. answer first (a table, a numbered list, a one line verdict), no preamble, no hedging. if the plan is wrong, say so in the first sentence and give the better move. end with the user's move: the one thing only they can do.
 
 text the user will copy and paste (a draft, a command, a reply) goes as plain lines or a code block, never a blockquote: the quote bars come along with the copy.

@@ -1,11 +1,11 @@
 ---
 name: playbook
-description: How to work a build. Cook loads it. Invoke on "spin up agents", "swarm", "parallelize this".
+description: How to work a build. Cook loads it. Invoke on "spin up agents", "swarm", "parallelize this", or any build.
 ---
 
 # playbook
 
-how to work. cook runs the lanes, this file holds the how, its depth is in `references/`, one read away.
+how to work. RULES.md holds the always on rules and wins over this file and every skill. cook runs the lanes, this file holds the how, its depth is in `references/`, one read away.
 
 ## keep lessons where updates cannot erase them
 

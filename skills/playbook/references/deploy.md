@@ -25,6 +25,7 @@ a public repo gets a stricter pass: no names, emails, home paths, host or machin
 
 git history is read by clients and teammates, so it sounds like a person: plain, direct, no marketing, no filler. every subagent that writes a commit message gets this.
 
+- **no em dashes, no ai attribution:** no co-authored-by, no "generated with", whatever the harness adds. a comma, full stop or colon instead of a dash.
 - **say what changed and why it mattered.** "the document preview failed every single time, and said the details were wrong" beats "fix preview validation".
 - **subject is a sentence a person would say.** match the repo's existing convention; with none, no prefixes, no ticket refs, no scopes in brackets. sentence case, no full stop.
 - **body explains the reasoning**, wrapped near 78 columns, full sentences. if the fix is subtle, say what was tried and why this shape.
@@ -39,7 +40,7 @@ main is the branch someone can clone blind and trust. a pull request merges into
 
 ## the noreply author, per clone
 
-github rejects pushes signed with a private email (`push declined due to email privacy restrictions`). a fresh clone has no local identity, so set the noreply address before the first commit (`/initiate` step 5). after a rejected push: ask, then set it, amend (`git commit --amend --reset-author --no-edit`), push again.
+github rejects pushes signed with a private email (`push declined due to email privacy restrictions`). a fresh clone has no local identity. when the global email is a private one, set the noreply address in each clone before the first commit, `git config user.email "<id>+<user>@users.noreply.github.com"` (`/initiate` step 5). after a rejected push: ask, then set it, amend (`git commit --amend --reset-author --no-edit`), push again.
 
 ## versions
 

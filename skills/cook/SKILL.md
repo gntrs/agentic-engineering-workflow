@@ -18,7 +18,7 @@ one door for every task. "push it" is `/preship` then wait, "all done?" is `/sta
 
 ## 1. size it
 
-default down. a lane moves up mid run, never down on its own: say `lane: build to deep` and why, write what is done to `## cooking`, hand over to `/deep` at the plan. a hackathon or prototype: `/bbq`.
+default down. escalate only when it fights back. a lane moves up mid run, never down on its own: say `lane: build to deep` and why, write what is done to `## cooking`, hand over to `/deep` at the plan. a hackathon or prototype: `/bbq`.
 
 | lane | looks like | effort | subagents | runs |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ the finish line is numbers the user can check and goes into `## cooking`. with `
 2. **a plan of ten lines in chat:** what changes, the files each builder owns, the contract between them, the finish line as numbers. the cold read and the builders on the pieces the plan is sure of start together. an unsure piece waits for the read.
 3. **builders split by files.** two or more independent pieces: one builder each, started together, briefed per `playbook` `references/briefs.md`. one piece: the main thread builds it. once two or more run, and always on deep, the coordinator does not build: it owns the shared files, the contract and the wiring.
 4. **effort per the table.** high on builders, xhigh and max only on the seats it names.
-5. **reports under 200 words:** three lines back, done or blocked, the path, the weakest point. the full report goes to the file the brief names (the scratchpad, `.claude/`, deep's `<notes>/plans/`). the one report rule for every brief cook, `/deep`, `/bbq` and `design` write.
+5. **reports under 200 words:** three lines back, done or blocked, the path, the weakest point. the full report goes to the file the brief names (the scratchpad, `.claude/`, deep's `<notes>/plans/`). the one report rule for every brief cook, `/deep`, `/bbq` and `design` write. `/bbq` builders keep theirs under 150.
 6. **lanes ask each other, never the user,** through the asks file ([the loop](../playbook/references/briefs.md#when-a-lane-needs-another)).
 7. **review as it lands** (section 3). **verify fast between rounds,** the full tier before `/preship` (section 5).
 
@@ -73,7 +73,7 @@ on build and deep each point runs unasked, and its findings are fixed or argued 
 - **a new separate ask mid build** gets its own lane at once: its own branch or worktree, its own port, append only edits to shared files, its own builder inside the cap. it goes through its own `/preship` when green, never folded into the running batch: there it waits on the slowest change.
 - **never sit waiting on the user.** a blocking question parks under `## the user, now` with your default, the work moves on, the questions go out together. no wakeup timer on your own subagent. what to decide or leave open: [decide or wait](../playbook/references/briefs.md#decide-or-wait).
 - **the whiteboard,** when `## how you decide` in `RULES.local.md` says `whiteboard: yes`: what would reach the user anyway (taste, direction, a product choice with options) and every inspiration they name goes on a board per `design` `references/whiteboard.md`. send the link, build everything that does not hang on it. without it: options in chat.
-- **one worktree or branch per session,** claimed in `## cooking`. other sessions count against the cap. another session holds this tree: start your own worktree and say so. the session that wrote the plan keeps the build, another takes review. under the disk floor a new worktree is off: ask which stale one goes. `RULES.local.md` may make this stricter.
+- **one worktree or branch per session,** claimed in `## cooking`. before worktrees or builders, list the other sessions and ask the user what they are building. other sessions count against the cap. another session holds this tree: start your own worktree and say so. the session that wrote the plan keeps the build, another takes review. under the disk floor a new worktree is off: ask which stale one goes. `RULES.local.md` may make this stricter.
 
 ## 5. verify in two tiers
 

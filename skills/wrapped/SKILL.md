@@ -57,6 +57,8 @@ the video is the product, so these hold whenever the template changes.
 - **no ranking against other people:** no data on anyone else, no "top 1%".
 - **honest numbers, shown big,** digit by digit, rounded only down (10,412 is "10K+", 9,991 stays). added lines only as novels (9,000 lines each), labelled github's count with generated files, never hand written code. active days are a union across machines; minutes one timeline per machine (parallel sessions never stack), then summed.
 - **spotify style motion kept clean, one font (allo, ofl), loud palettes on a dark ground, a soundtrack synthesized from the data** (no samples, so it records): the comments in `template.html` and `audio.js` hold the details.
+- **motion:** every line rises out of a mask with a small overshoot, kicker words pop in one by one, a unit sits on a color block that wipes in. the punch on a reveal is 2.5% and settles slowly. scenes leave with a short ease in and a 50 px lift, never a snap back.
+- **color:** five palettes (coral, mint, lime, sun, lav), one per scene, on a dark ground with a soft topographic background that moves with the music.
 - **memes are clean images,** no baked in text. no strong meme, none.
 - **your org's real logo,** fetched at build time, never stored, never a made up initial.
 - **1080x1920, about 100 to 125 seconds, 128 bpm,** every reveal on a beat.

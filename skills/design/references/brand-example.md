@@ -17,7 +17,7 @@ the shape of every `brand.md` ([brand.md](brand.md)), filled for an invented pro
 - files: public/logo.svg, public/logo-mark.svg, public/logo-dark.svg
 - clear space: 16px
 - smallest: the mark 20px tall, the full logo 96px wide
-- on dark: public/logo-dark.svg
+- on dark: public/logo-dark.svg, never the light file on a dark ground
 - never: stretch, recolor outside accent or ink, a shadow or outline, on a photo
 
 ## color
@@ -65,20 +65,24 @@ the shape of every `brand.md` ([brand.md](brand.md)), filled for an invented pro
 |---|---|---|---|---|
 | button | `<Button variant="primary">`, `"secondary"`, `"quiet"` | src/ui/Button.tsx | src/ui/Button.tsx | primary accent fill, accent ink text, 44px, --radius, press scale 0.97; one primary per screen |
 | text field | `<Field label>` | src/ui/Field.tsx | src/ui/Field.tsx | hairline edge, --radius-sm, 16px text on phones so ios does not zoom, error line under it, no red border |
+| segmented | `<Segmented options>` | src/ui/Segmented.tsx | src/ui/Segmented.tsx | picked is filled with surface and --shadow, never accent |
 | job card | `<JobCard>` | src/board/JobCard.tsx | job board | surface, hairline edge, --radius, price top right in tabular nums |
 | empty and error | `<StateCard tone>` | src/ui/StateCard.tsx | src/ui/StateCard.tsx | empty: one line, one action. error: what happened, what to do |
 | loading | `<Skeleton>` | src/ui/Skeleton.tsx | src/ui/Skeleton.tsx | the real layout in --hairline, no spinner outside a button |
 
-not built: toast, table. stand-ins: a line under the control, a `<JobCard>` list. ask before adding one.
+not built: toast, tooltip, table. stand-ins: a line under the control for a toast, a `<JobCard>` list for a table. ask before adding one.
 
 ## voice
 - short, like a mechanic texting a customer. numbers over adjectives.
 - says: "your bike is ready. 2 parts, 45 min, 38 eur."
+- says: "no slots left today. next one is thu 9:00."
 - never says: "we're thrilled to let you know your ride is good to go!"
 
 ## do and don't
 - do: "it should look like a clean workbench" (ruled)
+- do: "the price is always visible before they book" (ruled)
 - don't: "no bright green, we're not a gym app" (ruled)
+- don't: "no little bike icons everywhere" (ruled)
 
 ## allow
 - #635bff: the payment provider's embedded checkout button, its brand, not ours
@@ -92,9 +96,11 @@ not built: toast, table. stand-ins: a line under the control, a `<JobCard>` list
 | surface | ref | how | evidence | date | values |
 |---|---|---|---|---|---|
 | booking | https://book.truewheel.example | read | .claude/refs/book.truewheel.example-2026-10-12 | 2026-10-12 | body Inter 15px, radius 10px, accent #0f6b5c |
+| job board | a calm notes app the founder named | read | .claude/refs/notes-app-2026-10-12 | 2026-10-12 | hairline rgba alpha 0.12, row height 44px, heading weight 600 |
 | job board | two shop management apps, found with "bike repair shop booking app" | read | .claude/refs/shop-apps-2026-10-13 | 2026-10-13 | jobs as columns by status, price on the card, my pick |
 | stay away | a fitness app the founder does not want to look like | user pic | .claude/refs/file-fitness-2026-10-12 | 2026-10-12 | inferred: saturated green, heavy shadows |
 
 ## changes
 - 2026-10-30 job card radius was 12px in code, 10px here. founder: brand wins, code fixed.
 - 2026-10-14 confirmed from look b of three. founder: "b, but less green"
+- 2026-10-12 draft written from the old booking page

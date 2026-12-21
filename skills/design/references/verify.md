@@ -6,7 +6,7 @@ part of `design`. each tool documents its flags and exit codes in the comment bl
 
 what each holds: [SKILL.md](../SKILL.md) section 7. each is one command in the repo.
 
-- **fast:** `PROBE_SIZES=320x690,390x844,1440x900 node ~/.claude/tools/probe-test.mjs <url> [paths...]`, the brand check on the changed files, `ref-check.mjs`. it keeps previews small and frequent: the full sweep on every one pixel change is what makes iteration slow.
+- **fast:** `PROBE_SIZES=320x690,390x844,1440x900 node ~/.claude/tools/probe-test.mjs <url> [paths...]`, the brand check on the changed files, `ref-check.mjs`, and no console errors. it keeps previews small and frequent: the full sweep on every one pixel change is what makes iteration slow.
 - **full:** the probe at every size, then with `PROBE_BROWSER=webkit` (webkit buttons do not inherit the page font, so 11 px button text shows only there, and a native `<select>` is about 23 px tall without its own height). the brand check on every file the work touched.
 
 ## the probe

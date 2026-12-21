@@ -1,6 +1,6 @@
 ---
 name: bbq
-description: A hackathon or a prototype, a working demo in a time box, no questions. Invoke on "/bbq <thing>", "bbq this", "hack this together", "quick prototype", "build it fast".
+description: A hackathon or a prototype, a working demo in a time box, no questions. Invoke on "/bbq <thing>", "bbq this", "hack this together", "hack it together", "quick prototype", "build it fast".
 ---
 
 # bbq
@@ -43,7 +43,7 @@ one thin slice end to end before anything is wide or pretty: the first screen, o
 more than one surface (ui and api, two screens, a script and a page) and cook's cap allows it: parallel builders.
 
 1. the main thread writes the contract first, one small file: the routes with their shapes, the shared types, the names. minutes, not a design.
-2. every builder starts in the same message. each brief: the user's words, the contract file, the files it owns, its step of the demo path, the fakes it may use, its report file, with what does not run yet as its weakest point (cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast)).
+2. every builder starts in the same message. each brief: the user's words, the contract file, the files it owns, its step of the demo path, the fakes it may use, its report file. the report back is under 150 words, what runs and what does not, with what does not run yet as its weakest point (cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), tighter).
 3. the main thread owns the shared files (the shell, the router, the stylesheet, the contract) and builds the seam and the fakes while the builders run.
 
 one surface, or a cap of 1: the main thread builds.

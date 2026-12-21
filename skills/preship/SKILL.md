@@ -55,8 +55,11 @@ every question parked under `## the user, now`, each with the default used, or "
 
 ## 8. safety checks
 
+say what each check does as you run it, never just run it.
+
 - `git ls-files | grep -iE 'env|key|secret|pem'`: nothing from that list is staged. secrets per `playbook`'s hard rule 4.
 - notes, research, trackers, `.env` and anything personal never go out. the rest of [the strip list](../playbook/references/deploy.md#the-strip-list) applies to a client or a public repo. `AGENTS.md` and `CLAUDE.md` go only if the repo already commits them.
+- name what was stripped or kept out, by path, or "nothing stripped".
 - the notes files are ignored here (`git check-ignore .claude/tbd.md`). if not, flag it before anything else.
 - `git config user.name` and `user.email` are the user's own identity for this remote. if they look wrong, say so now.
 - a `never send` list in `~/.claude/RULES.local.md` or the repo's `.claude/CLAUDE.md` is grepped against everything going out: the text, the diff, new files, commit messages. a hit stops the block until the user says what to do.
