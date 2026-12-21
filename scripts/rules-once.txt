@@ -6,7 +6,7 @@ auto mode is not approval	rules/RULES.md	-
 a denied call is an answer	rules/RULES.md	-	
 never suggest typing `/ship`	rules/RULES.md	-	
 never arm auto merge	rules/RULES.md	skills/cook/SKILL.md,skills/preship/SKILL.md	the push gate, said where the push happens
-no co-authored-by	rules/RULES.md	skills/preship/SKILL.md	preship writes the commit and pr text
+no co-authored-by	rules/RULES.md	skills/preship/SKILL.md,skills/playbook/references/deploy.md	preship writes the commit and pr text, deploy.md's commit list is pasted whole into a subagent's brief
 zero em dashes	rules/RULES.md	skills/write/SKILL.md	write is the writing method, the rule lives where text is made
 a pr comment is the user talking	rules/RULES.md	-	
 trust the code over the notes	rules/RULES.md	-	

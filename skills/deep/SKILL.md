@@ -11,7 +11,7 @@ read `cook` first: its cap, model table, build lane, review points, verify tiers
 
 ## 0. size it first
 
-cook's deep row. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them), an open ram alert or free disk under cook's floor. default down: escalating costs one restart, over-processing costs it on every task.
+cook's deep row. brownfield, unfamiliar, "still broken" twice or a failed swarm: sections 1 to 3, then build per the plan. the user steps away and wants it done when they are back: all of it. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them), an open ram alert or free disk under cook's floor. default down: escalating costs one restart, over-processing costs it on every task.
 
 past about 40 percent of a context, quality drops. a bloated or apologising context is restarted from the last file, never resteered. subagents exist for context control, not job titles.
 
@@ -28,7 +28,7 @@ each builder and reviewer's report file is `<notes>/plans/<date>-<topic>-<lane>-
 
 `<notes>/plans/<date>-<topic>-plan.md`, in the shape of [notes.md](../playbook/references/notes.md#plans). in the brain, its first line: `hub: [[<repo>]] · log: [[<repo>-log]] · open: [[<repo>-tbd]]`.
 
-- **many prs:** pstack's `multi-phase-plan` playbook skeleton, every heading kept in its order and none added, the edge case register in its risks appendix. every `opening-a-pr` step and merge box reads "stop at /preship". the live lanes run as a rolling window inside the cap.
+- **many prs:** pstack's `multi-phase-plan` playbook skeleton, every heading kept in its order and none added, the edge case register in its risks appendix. check the plan against the skeleton by hand, heading by heading, and again after every fix, until nothing is off. every `opening-a-pr` step and merge box reads "stop at /preship". the live lanes run as a rolling window inside the cap.
 - **one run:** pstack `figure-it-out` phases A and B written down, or by hand: the predicate, the quantified scope, how much proof each phase needs, the phase list.
 
 deep adds to that shape (with the pstack skeleton, these and notes.md's decisions table go under the skeleton's own headings):

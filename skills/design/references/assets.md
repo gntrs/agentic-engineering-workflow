@@ -39,4 +39,4 @@ generated product photos are stand ins, never shipped as someone's real work. th
 
 ## photos and people
 
-photos with other people in them stay unused unless they agreed.
+photos with other people in them stay unused unless they agreed. personal data about other people stays out of anything shared.

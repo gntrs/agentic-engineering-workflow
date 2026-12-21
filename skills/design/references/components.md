@@ -8,6 +8,7 @@ part of `design`: what breaks common parts and how big they must be. the look (c
 - fixed, not sticky: a sticky element's backdrop is not the scrolling page in every engine, and the blur goes flat.
 - no `isolation` on it: an isolated element has nothing behind it to blur.
 - no transparent band above or below the pill, text would scroll through it. more opaque where blur is costly or weak.
+- header at most 56px on a phone.
 
 ## glass on content
 
@@ -35,5 +36,6 @@ part of `design`: what breaks common parts and how big they must be. the look (c
 
 ## buttons
 
-- primary: accent fill, accent ink text, one per screen.
+- primary: accent fill, accent ink text, 44px, one per screen.
+- a 40px look sits inside a 44px box with padding, never a `::before` hit area: the probe cannot see it, so it fails the sweep.
 - hover lifts 1px, `:active` `scale(.97)` after the hover rules so a press wins. hover inside `@media (hover: hover)`.
