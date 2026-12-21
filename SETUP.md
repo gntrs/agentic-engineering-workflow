@@ -1,6 +1,6 @@
 # setup, for the agent
 
-you were asked to set this workflow up for the person you are talking to. it is a set of markdown skills, one rules file and six small scripts (the size probe, its runner, the brand check, the ref reader, the ref check, the recorder) that go into `~/.claude/`. install it, then write what is personal into their own file. do not copy it blind.
+you were asked to set this workflow up for the person you are talking to. it is a set of markdown skills, one rules file and small tools (the size probe, its runner, the brand check, the ref reader, the ref check, the recorder, the budget check, the shadow check) that go into `~/.claude/`. the full list is `setup/files.txt`. install it, then write what is personal into their own file. do not copy it blind.
 
 works the same on macos, linux, wsl and windows. on windows use `$HOME\.claude` and powershell where this says bash.
 
@@ -42,14 +42,14 @@ then one message, numbered, each question with the default you will use if they 
 run the installer with a flag for every answer. you have no terminal, so it asks nothing and anything you leave out is a no.
 
 ```
-bash ~/.claude/workflow/install.sh --dry-run --yes --with-pstack --with-brain --with-permissions --gitignore     # mac, linux, wsl
-powershell -ExecutionPolicy Bypass -File $HOME\.claude\workflow\install.ps1 -DryRun -Yes -WithPstack -WithBrain -WithPermissions -Gitignore   # windows
+bash ~/.claude/workflow/install.sh --dry-run --yes --with-pstack --with-brain --with-permissions --with-shadow-check --gitignore     # mac, linux, wsl
+powershell -ExecutionPolicy Bypass -File $HOME\.claude\workflow\install.ps1 -DryRun -Yes -WithPstack -WithBrain -WithPermissions -WithShadowCheck -Gitignore   # windows
 ```
 
 - `--with-pstack` / `--no-pstack` per answer 2, `--with-brain` / `--no-brain` per answer 3, `--with-permissions` / `--no-permissions` per answer 6.
 - `--gitignore` adds the per repo notes files (`.claude/CLAUDE.md`, `log.md`, `tbd.md`, `plans/` and the rest, never all of `.claude/`) to their global gitignore. it touches git config, so ask.
 - `--with-permissions` merges the ask list in `setup/permissions.json` into `~/.claude/settings.json`. everything already in that file stays, and the old file is copied to `~/.claude/workflow-backups/` first. the rules match how a command starts, so `git push` asks and `git -C <dir> push` or a push through `gh api` does not: it is a second lock, the first is still the rule in `RULES.md`.
-- `--with-hooks` (mac and linux, needs `jq`) adds a hook that installs missing `node_modules` before a command that needs them, the fix for a fresh clone answering "command not found". offer it to anyone who works in node repos, and say what it does: it runs the project's own install, postinstall scripts included, in any repo the agent runs a node command in.
+- `--with-hooks` (mac and linux, needs `jq` and `node`) adds a hook that installs missing `node_modules` before a command that needs them, the fix for a fresh clone answering "command not found". offer it to anyone who works in node repos, and say what it does: it runs the project's own install, postinstall scripts included, in any repo the agent runs a node command in.
 - `--with-shadow-check` (`-WithShadowCheck` on windows, needs `node`) adds a session start hook that runs `~/.claude/tools/shadow-check.mjs --hook` and says when a claude code built-in command hides one of their skills (a built-in `/ship` stopped a skill named `ship` from loading, with one line in a transcript as the only sign). offer it to everyone. it reads skill names and the newest transcripts and prints names, never transcript text. a hook they already wired that calls `shadow-check.mjs` counts, no second one is added. by hand, the same entry in `~/.claude/settings.json`, added to any `SessionStart` list already there:
   ```json
   { "hooks": { "SessionStart": [ { "hooks": [ { "type": "command", "command": "node ~/.claude/tools/shadow-check.mjs --hook", "timeout": 10 } ] } ] } }
@@ -90,7 +90,7 @@ check it, before and after the edit:
 
 pstack on: `~/.claude/skills/pstack/models.md` is theirs too, created once and never written again. it ships with every role on `inherit-parent`. put the same model names there only if they want a role pinned.
 
-keep the substance. do not write anything into `RULES.local.md` that softens "nothing leaves without your yes", "git is never touched without a yes that specific time", "hand tests always" or "a checkable finish line", unless they asked for exactly that in answer 4. those are the point.
+keep the substance. do not write anything into `RULES.local.md` that softens "nothing leaves this device without the user's yes", "git is never touched without a yes that specific time", "every piece of work ends with a numbered hand test plan" (all three in `RULES.md`) or cook's finish line, "numbers the user can check", unless they asked for exactly that in answer 4. those are the point.
 
 ### they update from 1.x to 2.0
 
@@ -106,7 +106,7 @@ say what you ran, not what you read.
 
 1. `ls ~/.claude/skills` lists every skill you installed.
 2. `grep -n '@RULES' ~/.claude/CLAUDE.md` shows both imports, `@RULES.md` then `@RULES.local.md`, and `bash ~/.claude/workflow/install.sh --status` says 0 behind.
-3. `ls ~/.claude/tools/responsive-probe.js ~/.claude/tools/probe-test.mjs ~/.claude/tools/brand-check.mjs ~/.claude/tools/ref-read.mjs ~/.claude/tools/ref-check.mjs ~/.claude/tools/record.mjs ~/.claude/tools/limits.mjs ~/.claude/tools/shadow-check.mjs` lists all eight.
+3. `ls ~/.claude/tools/responsive-probe.js ~/.claude/tools/probe-test.mjs ~/.claude/tools/brand-check.mjs ~/.claude/tools/ref-read.mjs ~/.claude/tools/ref-check.mjs ~/.claude/tools/record.mjs ~/.claude/tools/limits.mjs ~/.claude/tools/shadow-check.mjs` lists every one.
 4. pstack yes: `claude plugin list` shows pstack.
 5. brain yes: `ls ~/vault` shows `HOME.md`, `now.md`, `projects/`.
 6. permissions yes: `grep -n 'git push' ~/.claude/settings.json` shows the ask rule.

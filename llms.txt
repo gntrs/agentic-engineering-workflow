@@ -43,4 +43,5 @@ to install it for someone: `git clone --depth 1 https://github.com/gntrs/workflo
 - [skills/playbook/references/briefs.md](skills/playbook/references/briefs.md): how to ask an agent and how cook briefs its builders, with worked examples
 - [brain-template/](brain-template/HOME.md): the vault skeleton
 - [setup/permissions.json](setup/permissions.json): the ask list `--with-permissions` merges into settings.json
-- [scripts/test-install.sh](scripts/test-install.sh): the installer's cases, fresh, upgrade, edits, uninstall
+- [setup/files.txt](setup/files.txt): the one list of what installs, read by both installers, the tests and the check
+- [test/install.sh](test/install.sh): the installer's cases, fresh, upgrade, edits, uninstall

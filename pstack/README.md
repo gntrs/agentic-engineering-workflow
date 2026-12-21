@@ -7,6 +7,6 @@ pstack is the engine cook can run on: open-pstack (MIT, `github.com/ericlitman/o
 
 the rules on top are in `RULES.md`, "pstack runs under these rules, not over them". where they disagree, RULES.md wins.
 
-without pstack: cook's build lane is a short plan in chat, the main thread builds, one reviewer subagent reads it. `/deep` runs the same research, plan and run loop by hand, with `/loop` to wake. nothing else changes.
+without pstack: cook's lanes run the same, read only explorers and hand briefed builders in place of pstack's tools, and the same three review points. `/deep` runs the same research, plan and run loop by hand, with `/loop` to wake. nothing else changes.
 
 moving the pin: read the new tag's changes, check the playbooks RULES.md overrides (opening-a-pr, shipping, babysit, autopilot), then change `TAG` and rerun. `install.sh` drops the old marketplace entry and adds it again at the new tag, so an existing install moves too.

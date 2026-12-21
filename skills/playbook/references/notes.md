@@ -13,14 +13,17 @@ the brain if installed (`~/vault/projects/<repo>/`, see `brain`), else the repo'
 | open items | `<repo>-tbd.md` | `.claude/tbd.md` |
 | plans | `plans/<date>-<topic>-plan.md` | `.claude/plans/<date>-<topic>-plan.md` |
 | research | `research/` | `.claude/research/` |
-| taste | `taste/taste.md` | `.claude/taste.md` |
-| sql or commands the user runs by hand | the repo's `.claude/sql/` | `.claude/sql/` |
+| decisions and taste | `~/vault/decisions/`, `~/vault/taste/taste.md` | `.claude/plans/`, `.claude/taste.md` |
+| who the user is, preferences, corrections, machine gotchas | `~/vault/memory/` | Claude's own memory |
+| sql or a shell command the user runs by hand | the repo's `.claude/sql/`, shell in `.claude/run/` | the same |
+| one repo's traps, commands, branches, standing exceptions | the repo's `.claude/CLAUDE.md` | the same |
+| personal settings, lessons for every repo | `~/.claude/RULES.local.md` | the same |
 
-without the brain, check the notes files are ignored before writing the first one: `git check-ignore -q .claude/tbd.md && echo ignored`. not ignored: run `/initiate`, which adds the exact paths to `.git/info/exclude` (never all of `.claude/`, teams commit settings there). none of it is ever committed, or copied into a commit, a PR or a release.
+without the brain, check the notes files are ignored before writing the first one: `git check-ignore -q .claude/tbd.md && echo ignored`. not ignored: `/initiate` step 1. none of it is ever copied into a commit, a pr or a release.
 
 ## the log
 
-newest first. one entry per session, written as the work happens, not at the end:
+newest first. one entry per session, written as the work happens:
 
 ```
 ## 2026-01-15, feat/export-csv
@@ -29,7 +32,7 @@ newest first. one entry per session, written as the work happens, not at the end
 - open: exports over 50k rows untested, the empty state copy is a placeholder
 ```
 
-date, branch, what changed, what was checked and how, what is open. short lines, facts only. commit shas when there are any.
+date, branch, what changed, what was checked and how, what is open. short lines, facts only, commit shas when there are any. a session that ends without an entry has lost its trace.
 
 ## the tbd
 
@@ -38,8 +41,11 @@ open items as checkboxes, grouped by who moves next:
 ```
 ## cooking
 task: <the task, in the user's words>
-plan: <path to the plan>
-branch: feat/export-csv
+lane: build
+claim: <session>, feat/export-csv, <folder>
+finish line: <the numbers that mean done>
+plan: <path to the plan, when there is one>
+done: <the steps done>
 next: <the one next step>
 
 ## the user, now
@@ -55,9 +61,9 @@ next: <the one next step>
 - [ ] scheduled exports
 ```
 
-- the `## cooking` entry sits at the top while a task is live. a compact, a clear or a crash resumes from it without the user retyping the task. close it when the work ends.
+- the `## cooking` entry sits at the top while a task is live, so a compact, a clear or a crash resumes without the user retyping the task. close it when the work ends.
 - each item links the plan section it came from.
-- sql the user must run goes in `.claude/sql/`, one dated file per change, first line says read or write, safe to run twice, ends with a query that shows the result. the tbd points to it.
+- sql the user must run: [a command for the user to run](debugging.md#a-command-for-the-user-to-run). the tbd points to the file.
 
 ## plans
 
@@ -71,9 +77,6 @@ next: <the one next step>
 
 the plan file in Claude Code's plan mode, if one is used, is a pointer to this file, never the plan itself.
 
-## rules
+## names
 
-- unique, dated names. `plan.md` alone is never a name, and with the brain a bare `[[log]]` resolves to whichever log Obsidian finds first.
-- personal data about other people (a scraped list, a data export) stays out of all of it.
-- a session that ends without a log entry has lost its trace.
-- default branch name is `main`, never `master`.
+unique and dated. `plan.md` alone is never a name. default branch name is `main`, never `master`.

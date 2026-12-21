@@ -32,7 +32,7 @@
 //     --headed: a visible window.
 //
 //   node tools/record.mjs --self-test
-//     (in the workflow repo only) serves tools/record-test/ on a local port and records a long page with a
+//     (in the workflow repo only) serves test/fixtures/record-test/ on a local port and records a long page with a
 //     planted cookie banner, a wheel scene that opens a scrolling panel, the same scene with a --shot, a page
 //     whose footer has an opt out link, and a page where nothing moves, then checks each video.
 //
@@ -534,8 +534,8 @@ function warnings(r, log) {
 }
 
 async function selfTest() {
-  const dir = join(here, 'record-test');
-  if (!existsSync(dir)) die('the self-test needs a clone of the workflow repo (tools/record-test/ is not here). to record: node record.mjs <url>');
+  const dir = join(here, '..', 'test', 'fixtures', 'record-test');
+  if (!existsSync(dir)) die('the self-test needs a clone of the workflow repo (test/fixtures/record-test/ is not here). to record: node record.mjs <url>');
   const server = createServer(async (req, res) => {
     const f = join(dir, (req.url.split('?')[0].replace(/^\/+/, '') || 'page.html'));
     if (extname(f) !== '.html' || !existsSync(f)) return res.writeHead(404).end();

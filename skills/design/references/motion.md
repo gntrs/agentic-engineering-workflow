@@ -1,11 +1,11 @@
 # motion
 
+part of `design`.
+
 ## the line
 
-- the default: no appear on scroll, unless the brand says otherwise. a fade and 12px rise once per element reads as template motion.
-- why: after any jump (an anchor, a back button, a fast fling) a reveal page shows most of the screen at opacity 0, and the scroll gets heavier. content that waits for a scroll is content people do not see.
-- allowed: motion tied to scroll position, eased, resting picture always whole, scrolling back plays it back.
-- the rule: never content hidden until a scroll, never fires once.
+- no appear on scroll unless the brand says so. a fade and 12px rise per element reads as template motion, and after any jump (an anchor, the back button, a fling) the page shows most of the screen at opacity 0. content that waits for a scroll is content people do not see.
+- allowed: motion tied to scroll position, eased, the resting picture always whole, scrolling back plays it back. never content hidden until a scroll, never a one shot.
 
 ## scrubbed scroll, the recipe
 
@@ -26,26 +26,20 @@
 
 ## eases and durations
 
-- page ease `cubic-bezier(.22,1,.36,1)`, 180ms small, 320ms medium, 560 to 620ms large. large is for a layout move, never a reveal.
+- the page ease and durations are in [tokens.md](tokens.md); large (560 to 620ms) is for a layout move, never a reveal.
 - the sliding pill: `0.5s cubic-bezier(.32,.72,0,1)`.
 
 ## ambient and pointer
 
-- allowed: a background that drifts slowly one way, a blink. nothing else moves on its own.
-- a drift is a css transform on a baked layer, gpu composited, reduced motion stops it.
-- pointer: hover answers, press answers, hover only on hover devices.
-- press on pointer down: `scale(.97)`.
-- one intro on load is fine (text rises, a product shot settles). nothing else plays on its own.
-- loops stop off screen and in a hidden tab.
-- animate transform and opacity only.
+- on its own, only: a background drifting slowly one way (a css transform on a baked layer, stopped by reduced motion), a blink, one intro on load (text rises, a product shot settles).
+- hover and press answer the pointer, hover only on hover devices, press `scale(.97)` on pointer down.
+- loops stop off screen and in a hidden tab. transform and opacity only.
 
 ## reduced motion, flat
 
-- transforms off, opacity 1, no transitions.
-- site wide: animation and transition durations to 0.001ms, smooth scroll off.
-- mocks draw a still frame, an intro starts at its end.
-- steps show each step's still and move only on click.
-- color changes that carry state stay, motion stops.
+- transforms off, opacity 1, animation and transition durations 0.001ms site wide, smooth scroll off.
+- mocks draw a still frame, an intro starts at its end, steps show each still and move only on click.
+- color changes that carry state stay.
 
 ## traps
 
@@ -54,8 +48,8 @@
 
 ## shaders and webgpu, accent only
 
-- a shader decorates a page, it never is the page. a full page live shader background has lost to a baked image with a css drift: calmer, and free on a phone. ask first: would a baked image look as good?
-- get the library's api from its docs or examples, never from memory.
-- the brand's colors do not relax on the gpu. no extra hue because the noise looked nice.
-- motion needs a reason, nothing that moves blocks reading, text over it wins the contrast.
-- before shipping: degrades without webgpu (a black canvas is not degrading, a baked image is), stops in a hidden tab, respects reduced motion, compared side by side with a baked still on a real phone. headless webgpu needs `--enable-unsafe-webgpu`; how it looks goes in the hand test as unseen.
+- a shader decorates a page, never is the page. a full page live shader lost to a baked image with a css drift: calmer, free on a phone. ask first: would a baked image look as good?
+- the library's api from its docs or examples, never memory.
+- the brand's colors hold on the gpu: no extra hue because the noise looked nice.
+- motion needs a reason. nothing that moves blocks reading; text over it wins the contrast.
+- before it goes out: degrades without webgpu (a black canvas is not degrading, a baked image is), stops in a hidden tab, respects reduced motion, compared side by side with a baked still on a real phone. headless webgpu needs `--enable-unsafe-webgpu`; how it looks goes in the hand test as unseen.

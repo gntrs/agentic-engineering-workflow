@@ -1,11 +1,11 @@
 ---
 name: status
-description: Read only answer to "all done?" in five lines, branch, ahead and behind, uncommitted files, pr and checks, last deploy, open tbd items. Invoke on "all done?", "pushed?", "merged?", "deployed?", "where are we", /status.
+description: Read only state in five lines. Invoke on "all done?", "pushed?", "merged?", "deployed?", "where are we", /status.
 ---
 
 # status
 
-five lines max. read only. never commits, pushes, merges or comments. the only network call that touches anything local is `git fetch`, which moves remote refs and nothing else.
+five lines max. read only: never commits, pushes, merges or comments. `git fetch` moves remote refs and nothing else.
 
 ## gather
 
@@ -15,7 +15,7 @@ skip what does not apply, never fail loudly:
 2. `git fetch --quiet`, then `git rev-list --left-right --count @{u}...HEAD`. no upstream: "not pushed, no upstream".
 3. `gh pr view --json number,state,isDraft,mergedAt,url,reviewDecision` and `gh pr checks`. no pr: say so.
 4. a deploy host the repo uses (`.vercel/`, a netlify or fly config, a deploy line in `.claude/CLAUDE.md`): the newest deployment for main and for this branch. behind a login: "cannot check from here", never a guess.
-5. the tbd: the brain's `~/vault/projects/<repo>/<repo>-tbd.md` if installed, else `.claude/tbd.md`. `grep -c '^- \[ \]'`, plus how many sit under `## the user, now`, and whether a `## cooking` entry is still open. no tbd file: drop the line.
+5. the tbd ([where](../playbook/references/notes.md#where)): `grep -c '^- \[ \]'`, how many sit under `## the user, now`, whether a `## cooking` entry is still open. no tbd file: drop the line.
 
 ## answer
 

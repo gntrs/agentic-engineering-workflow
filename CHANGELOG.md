@@ -2,6 +2,18 @@
 
 newest first. the installer prints the version it had and the one it wrote.
 
+## 2.0.4
+
+a cleanup. nothing new to learn: every slash command, every installed path and every key your `RULES.local.md` sets works as before.
+
+- **each rule lives in one place.** about 30 rules were written out in 3 to 8 skills each. now each has one home and the rest link to it, the report rule included (five skills, five answers, now cook's one). a few stay repeated on purpose where the action happens (the push gate in cook and preship, em dashes in write). `scripts/rules-once.txt` holds 25 phrases, and the check fails when one is said outside its home. it matches words, so a rule said in other words still passes it.
+- **less to read.** the always-on text (rules plus every skill description) is 37% shorter, 3,278 to 2,080 tokens (characters over 4). what a build lane reads is 19% shorter, all skill text 23%. nothing was dropped: the sweep numbers and the where-things-go table moved from the always-on rules to the skills that use them (design, cook, playbook notes).
+- **contradictions gone.** a new branch needed a yes in one line and none in the next, lane reviews were xhigh in one table and "only plan and final" in the next, main was "through a pr" and "push when green", and more. 9 fixed, each stated once.
+- **one list.** what gets installed is written once, in `setup/files.txt`, read by both installers, the installer tests, the bench and the check. a `retired` kind moves a file a release stops shipping out of the way, only when you never edited it.
+- **the repo checks itself.** links and their #anchors, image paths, one home per rule, the docs against the list, a description that breaks yaml. `check.sh --release` (ci, when VERSION changes) also fails while the known hashes miss a shipped file.
+- **rearranged.** `tools/` holds only what ships. test fixtures moved to `test/fixtures/`, the installer cases to `test/install.sh` (248 to 287 cases, the upgrade from 2.0.3 included). the 6 chef images stored twice are stored once.
+- fixes: `.claude/refs/` (ref screenshots) joins the ignored notes files and a saved login state lives in `.claude/run/`, a broken anchor in design, a pstack script name gone in 1.22.0, preship's step 4 and its "5b", the hook command quoted when the home folder has a space, the yaml in `/delusion`'s description.
+
 ## 2.0.3
 
 - **`/delusion` is a way to stop agents underachieving, not a number trick.** it was `delusional-goals`. the brief sets the bar past the safe answer, makes the agent say what the ideal looks like and weigh two approaches before it codes, takes "impossible" only with proof, and keeps the guards (tests frozen, measured, behavior the same). a number to move is one case of it.

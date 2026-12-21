@@ -13,7 +13,7 @@
 //     exits 0 when read, 2 on a usage error, a browser that will not start or a page that will not open.
 //
 //   node tools/ref-read.mjs --self-test
-//     (in the workflow repo only) serves tools/ref-test/site.html on a local port, reads it into a
+//     (in the workflow repo only) serves test/fixtures/ref-test/site.html on a local port, reads it into a
 //     temp folder and checks the planted values, the files, the login wall warning and a file copy.
 //
 // playwright is looked for like probe-test.mjs does: PLAYWRIGHT_MODULE, the project you run it from,
@@ -184,8 +184,8 @@ export function readFileRef(file, { surface, out = '.claude/refs' } = {}) {
 }
 
 async function selfTest() {
-  const site = join(here, 'ref-test', 'site.html');
-  if (!existsSync(site)) die('the self-test needs a clone of the workflow repo (tools/ref-test/ is not here). to read a ref: node ref-read.mjs <url> --surface <name>');
+  const site = join(here, '..', 'test', 'fixtures', 'ref-test', 'site.html');
+  if (!existsSync(site)) die('the self-test needs a clone of the workflow repo (test/fixtures/ref-test/ is not here). to read a ref: node ref-read.mjs <url> --surface <name>');
   const html = await readFile(site);
   const server = createServer((req, res) => req.url === '/account'
     ? res.writeHead(302, { location: '/login' }).end() : res.writeHead(200, { 'content-type': 'text/html' }).end(html));

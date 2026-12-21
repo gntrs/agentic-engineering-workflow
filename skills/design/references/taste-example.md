@@ -1,6 +1,6 @@
 # a filled taste file, one person's picks
 
-an example of what a taste file looks like after a few weeks of real reactions. these picks are one person's, not rules: yours starts empty and fills with your own words. the file lives in the brain if installed, else `.claude/taste.md` in the repo.
+a taste file after a few weeks of real reactions. one person's picks, not rules: yours starts empty and fills with your own words.
 
 ```markdown
 # taste
@@ -28,8 +28,8 @@ an example of what a taste file looks like after a few weeks of real reactions. 
 
 ## mascots and icons
 
-- mascots: no clip art. one soft shape, one flat color, pill eyes, alive (blinks, follows the pointer), shown in two or three directions to pick from. never a hand drawn character with outlines. never off screen, never over text.
-- icons: one outline set on controls only. a licensed web set, never a platform set that is not licensed for the web.
+- mascots: one soft shape, one flat color, pill eyes, alive (blinks, follows the pointer), two or three directions to pick from. never clip art or an outlined hand drawn character, never over text.
+- icons: one licensed outline web set, on controls only.
 
 ## previews
 
@@ -44,9 +44,4 @@ an example of what a taste file looks like after a few weeks of real reactions. 
 - less. "cut anything that doesn't tell me something", said three times on three screens.
 ```
 
-the refs that paid off for this person, kept here because they are taste, not method:
-
-- high craft indie app pages, textures behind ui, pages alive without reveal on scroll.
-- liquid glass done well on the web, for chrome only.
-- the minimal pro tools people already trust (calm greys, one radius, weight 500 headings with negative tracking, 8 percent hairlines) when the ask is "clean, professional".
-- simpler pages, aligned boxes, a readable round font, clean on first sight, for any dashboard.
+the refs that paid off for this person: high craft indie app pages alive without reveal on scroll; liquid glass for chrome only; minimal pro tools (calm greys, one radius, weight 500 headings with negative tracking, 8 percent hairlines) for "clean, professional"; simple aligned boxes and a readable round font for any dashboard.

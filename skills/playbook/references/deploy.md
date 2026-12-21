@@ -1,23 +1,17 @@
 # git, release and deploy
 
-part of `playbook`. the rules themselves (no git without a yes, nothing outward without a yes, one branch per feature, no ai authorship) are in RULES.md; this is the depth. per repo deploy runbooks live in that repo's `.claude/CLAUDE.md`.
+part of `playbook`. the rules are RULES.md's; this is the depth. per repo deploy runbooks live in that repo's `.claude/CLAUDE.md`.
 
-## branching
+## branches
 
-every piece of work gets its own branch off main: `feat/`, `fix/` or `chore/` plus a short kebab topic (`feat/export-csv`, `fix/query-filters`, `chore/ci-test-gate`). one per session or feature unless the user says otherwise. two features in one session are two branches, so each pull request reads as one thing. `main` is what deploys. a repo the user keeps on main alone stays there until they say.
+names like `feat/export-csv`, `fix/query-filters`, `chore/ci-test-gate`. two features in one session are two branches, so each pull request reads as one thing. `main` is what deploys. `git add` is fine without a yes; a commit is not.
 
 check what ci runs on before relying on it: if it runs on pull requests and pushes to main only, a pushed branch shows nothing until its pull request opens.
 
-## git is never touched without a yes
+## the strip list
 
-a yes once is not a yes next time, auto mode included. write the files, run the build, report exactly what is ready and which files changed, then wait. staging is fine; recording in git is the user's call every time. the one exception is a **run grant** for commits during a long autonomous run (`/deep`).
-
-## nothing leaves without the user's say-so
-
-prepare it fully, show the exact file list and what was excluded, wait. `/preship` does this.
-
-**before anything goes to a client or a public repo, strip:**
-- the user's own notes and time logs
+before anything goes to a client or a public repo, strip:
+- the user's own notes, research, trackers and time logs
 - `AGENTS.md`, `CLAUDE.md`, `.claude/`, anything that reads as ai instructions
 - internal-only surfaces nobody asked the recipient to have (an admin console, a debug page)
 - `.env`, generated files, unused starter assets
@@ -25,7 +19,7 @@ prepare it fully, show the exact file list and what was excluded, wait. `/preshi
 
 a public repo gets a stricter pass: no names, emails, home paths, host or machine names, keys, private project or client names, real rows, internal notes. made up data and `example.com` only. scan every diff and new file and say it was scanned. a hit already in history is never rewritten on your own: list it with the sha and let the user decide.
 
-then run the check in front of the user: `git status --short`, then `git ls-files | grep -iE "env|key|secret|pem"`. explain what a step does rather than just running it. git history is permanent and a deleted file is still readable in it; the only fix for a leaked secret is rotating it.
+`/preship` runs the check in front of the user. git history is permanent and a deleted file is still readable in it; the only fix for a leaked secret is rotating it.
 
 ## commit messages
 
@@ -33,21 +27,19 @@ git history is read by clients and teammates, so it sounds like a person: plain,
 
 - **say what changed and why it mattered.** "the document preview failed every single time, and said the details were wrong" beats "fix preview validation".
 - **subject is a sentence a person would say.** match the repo's existing convention; with none, no prefixes, no ticket refs, no scopes in brackets. sentence case, no full stop.
-- **no em dashes, anywhere.** comma, full stop or colon.
 - **body explains the reasoning**, wrapped near 78 columns, full sentences. if the fix is subtle, say what was tried and why this shape.
 - **never claim more than was verified.**
-- **no ai attribution of any kind.** no Co-Authored-By, no "generated with".
 - **one commit per idea.** no "various improvements".
 
 same standard for the tree: no stray scratch scripts, no `.tmp` files, no commented out blocks, no dead exports. delete rather than comment out.
 
 ## main is sacred
 
-only push to main when everything is green: tests, typecheck, style, build, the demo runs. main is the branch someone can clone blind and trust. never push to main to "save progress", that is what the branch is for.
+main is the branch someone can clone blind and trust. a pull request merges into it, or a push lands on a repo kept on main, only when everything is green: tests, typecheck, style, build, the demo runs. never push to main to "save progress": that is what the branch is for.
 
 ## the noreply author, per clone
 
-github can reject pushes signed with a private email (`push declined due to email privacy restrictions`). when the global config uses one, set the noreply address in each clone before the first commit: `git config user.email "<id>+<user>@users.noreply.github.com"`. a fresh clone has none. after a rejected push: set it, `git commit --amend --reset-author --no-edit`, ask, push again. `/initiate` sets it.
+github rejects pushes signed with a private email (`push declined due to email privacy restrictions`). a fresh clone has no local identity, so set the noreply address before the first commit (`/initiate` step 5). after a rejected push: ask, then set it, amend (`git commit --amend --reset-author --no-edit`), push again.
 
 ## versions
 
@@ -66,23 +58,22 @@ a CHANGELOG entry is not a substitute: the changelog is read by people already i
 4. **"what got more expensive."** any regression with both numbers and why the trade is right. never omit one.
 5. **"what we still do not have."** a release note that only lists wins is an advertisement. this section is why the rest gets believed.
 
-check for skipped releases first: `gh release list` against `git tag -l`. when there is a gap, span the table across it and say so. publishing a release is public: draft it to the scratchpad, show the user, `/preship`, wait for go.
+check for skipped releases first: `gh release list` against `git tag -l`. when there is a gap, span the table across it and say so. draft it to the scratchpad and `/preship` it.
 
 ## verify the deploy
 
-- before saying anything is live, verify the deployed artifact. check the pipeline exists and fired.
+- before saying anything is live, check the pipeline exists and fired.
 - the served bundle is the truth: fetch the page, resolve the real chunk names, grep for a string only this round introduced. hosts rehash chunks, so comparing local hashes to live ones proves nothing.
+- a production deploy can get a public domain even when previews sit behind a login: list the deployment's domains (the host's cli or dashboard) and open each logged out.
 - a cli deploy (`vercel --prod` and the like) ships the local directory, dirty tree included. prefer the git hook where it works.
-- a changed env var reaches nothing until a redeploy. check the newest deployment postdates the edit before testing it.
+- a changed env var reaches nothing until a redeploy ([the trap](debugging.md#learned-the-hard-way)).
 - give the user a deploy url after every push when previews are per commit, since an old link silently serves the old build.
 
-## a PR comment is the user speaking
+## pr comments, how
 
-it goes out under their name, so it is drafted, shown and sent only on their word.
-
-- **never hand a reviewer's requested change back to the reviewer.** if it really should not be done, ask the user, then argue it with a reason.
+- a requested change that really should not be done: ask the user, then argue it with a reason.
 - **check the repo before asserting a blocking item.**
-- **run it, or label it unverified in the same sentence as the claim.** a careful reading is not a green run.
+- **run it, or label it unverified in the same sentence as the claim.**
 - **short.** length reads as a bot and buries the one line that mattered.
 
-draft to the scratchpad, show the user, wait. then send the exact text they approved, byte for byte, posted from that file rather than retyped. no tightening, no typo fix, no extra line thought of while posting. anything that changes after the yes needs a second yes.
+draft to the scratchpad, show the user the exact text, and on their yes post from that file, never retyped: no tightening, no typo fix, no extra line thought of while posting. anything that changes after the yes needs a second yes.

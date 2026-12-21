@@ -7,6 +7,7 @@
 #   -WithPermissions  also make claude code ask before every push, merge, pr, release and deploy command
 #   -Gitignore        also add the per repo notes files to your global gitignore
 #   -WithShadowCheck  also add the session start hook that says when a built-in command hides one of your skills (needs node)
+#   -WithHooks        the node_modules hook is a bash script: not installed on windows, it is named as skipped. use wsl and install.sh
 #   an agent (no console) gets no prompts: pass every switch you want.
 #   -Force            replace files you edited too (your copy goes to ~\.claude\workflow-backups\)
 #   -DryRun           print what would happen, change nothing
@@ -52,15 +53,36 @@ if ((Test-Path (Join-Path $Src '.git')) -and -not $env:WORKFLOW_PULLED -and ((Re
   }
 }
 
+# what gets installed: one list, setup/files.txt, read by both installers and the tests
+$ListFile = Join-Path $Src 'setup/files.txt'
+if (-not (Test-Path $ListFile)) {
+  # a clone from before the list: its own installer matches its own files
+  $own = Join-Path $Src 'install.ps1'
+  if ((Test-Path $own) -and -not $env:WORKFLOW_NO_LIST) { $env:WORKFLOW_NO_LIST = '1'; & $own @PSBoundParameters; exit $LASTEXITCODE }
+  Write-Host "no $ListFile, so the source is incomplete. update it (git -C `"$Src`" pull) or clone it again"; exit 1
+}
+# one entry a line, <kind> <name> [<more>], a # line is a comment
+$List = @(foreach ($line in (Get-Content $ListFile -Encoding UTF8)) {
+  $w = @($line.Trim() -split '\s+')
+  if ($w.Count -ge 2 -and -not $w[0].StartsWith('#')) { [pscustomobject]@{ Kind = $w[0]; Name = $w[1]; More = $(if ($w.Count -ge 3) { $w[2] } else { '' }) } }
+})
+function Names($kind) { return @($List | Where-Object { $_.Kind -eq $kind } | ForEach-Object { $_.Name }) }
+$Skills = Names 'skill'
+$Optional = @($List | Where-Object { $_.Kind -eq 'skill' -and $_.More -eq 'optional' } | ForEach-Object { $_.Name })
+$Tools = Names 'tool'
+$PstackFiles = Names 'pstack'
+$PstackOnce = Names 'pstack-once'
+$Notes = Names 'notes'
+$Retired = Names 'retired'
+# skills we renamed, old = new
+$Renamed = [ordered]@{}; foreach ($e in @($List | Where-Object { $_.Kind -eq 'renamed' })) { $Renamed[$e.Name] = $e.More }
+
 $Claude = Join-Path $Root '.claude'
 $Manifest = Join-Path $Claude 'workflow-manifest'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Backup = Join-Path (Join-Path $Claude 'workflow-backups') $Stamp
 $VersionFile = Join-Path $Src 'VERSION'
 $Version = if (Test-Path $VersionFile) { (Get-Content $VersionFile -TotalCount 1 -Encoding UTF8).Trim() } else { 'unknown' }
-$Ours = 'bbq','brain','cook','deep','delusion','design','dream','initiate','palette','playbook','review','preship','status','wrapped','write'
-# skills we renamed, old = new. claude code has a built-in /ship, so a skill named ship never loads
-$Renamed = [ordered]@{ 'ship' = 'preship'; 'delusional-goals' = 'delusion' }
 $script:Did = @(); $script:Skipped = @(); $script:Moved = @()
 $script:NewMan = [ordered]@{}
 
@@ -200,11 +222,11 @@ function Settings-Merge($label, $frag, $set) {
 # every @{ Src; Rel } the installer keeps up to date and that is installed here
 function Groups {
   $all = @(@{ Src = (Join-Path $Src 'rules/RULES.md'); Rel = 'RULES.md' })
-  Get-ChildItem (Join-Path $Src 'skills') -Directory | Sort-Object Name | ForEach-Object {
-    if (Test-Path (Dest "skills/$($_.Name)")) { $all += Pairs $_.FullName "skills/$($_.Name)" }
+  foreach ($name in $Skills) {
+    if (Test-Path (Dest "skills/$name")) { $all += Pairs (Join-Path $Src "skills/$name") "skills/$name" }
   }
-  foreach ($t in 'responsive-probe.js','probe-test.mjs','brand-check.mjs','ref-read.mjs','ref-check.mjs','record.mjs','limits.mjs','shadow-check.mjs') { $all += @{ Src = (Join-Path $Src "tools/$t"); Rel = "tools/$t" } }
-  if (Test-Path (Dest 'skills/pstack')) { foreach ($f in 'install.sh','README.md') { $all += @{ Src = (Join-Path $Src "pstack/$f"); Rel = "skills/pstack/$f" } } }
+  foreach ($t in $Tools) { $all += @{ Src = (Join-Path $Src "tools/$t"); Rel = "tools/$t" } }
+  if (Test-Path (Dest 'skills/pstack')) { foreach ($f in $PstackFiles) { $all += @{ Src = (Join-Path $Src "pstack/$f"); Rel = "skills/pstack/$f" } } }
   return $all
 }
 function Read-Lines($path) { if (Test-Path $path) { return @(Get-Content $path -Encoding UTF8) } else { return @() } }
@@ -228,6 +250,9 @@ if ($Status) {
   }
   foreach ($old in @($Renamed.Keys)) {
     if (Test-Path -LiteralPath (Dest "skills/$old") -PathType Container) { Write-Host "renamed:   skills/$old is skills/$($Renamed[$old]) now. the installer moves the old folder out unless you edited it" }
+  }
+  foreach ($rel in $Retired) {
+    if (Test-Path -LiteralPath (Dest $rel) -PathType Leaf) { Write-Host "retired:   $rel is no longer shipped. the installer moves it out unless you edited it" }
   }
   Write-Host "$behind files behind the source, $editedCount edited by you. run the installer to update the ones you did not edit."
   exit 0
@@ -290,7 +315,7 @@ $Ignore = Opt $Gitignore 'add the per repo notes files (.claude/CLAUDE.md, log.m
 if (-not $DryRun) { New-Item -ItemType Directory -Force -Path (Join-Path $Claude 'skills'), (Join-Path $Claude 'tools') | Out-Null }
 
 # 0. older versions left <name>.bak-<date> copies inside skills\, where they can load as a second skill. move them out
-foreach ($n in @($Ours) + @($Renamed.Keys)) {
+foreach ($n in @($Skills) + @($Renamed.Keys)) {
   Get-ChildItem (Join-Path $Claude 'skills') -Filter "$n.bak-*" -ErrorAction SilentlyContinue | ForEach-Object {
     Move-ToBackup "skills/$($_.Name)"; $script:Moved += "skills/$($_.Name) (an old backup)"
   }
@@ -323,10 +348,9 @@ foreach ($line in '@RULES.md', '@RULES.local.md') {
 }
 
 # 3. skills
-Get-ChildItem (Join-Path $Src 'skills') -Directory | Sort-Object Name | ForEach-Object {
-  $name = $_.Name
-  if (($name -eq 'brain' -or $name -eq 'dream') -and -not $Brain -and -not (Test-Path (Dest "skills/$name"))) { return }
-  Install-Group "skills/$name" $_.FullName "skills/$name"
+foreach ($name in $Skills) {
+  if (($Optional -contains $name) -and -not $Brain -and -not (Test-Path (Dest "skills/$name"))) { continue }
+  Install-Group "skills/$name" (Join-Path $Src "skills/$name") "skills/$name"
 }
 
 # 3b. a skill we renamed: the old folder is moved out when every file in it is one we shipped.
@@ -365,12 +389,28 @@ foreach ($old in @($Renamed.Keys)) {
 }
 
 # 4. the size sweep probe, its runner, the brand check, the ref reader and its gate, the recorder, and the budget check
-foreach ($t in 'responsive-probe.js','probe-test.mjs','brand-check.mjs','ref-read.mjs','ref-check.mjs','record.mjs','limits.mjs','shadow-check.mjs') {
+foreach ($t in $Tools) {
   Install-Group "tools/$t" (Join-Path $Src "tools/$t") "tools/$t"
 }
 
+# 4b. a file an older version installed and this one no longer ships: moved out when it is one we shipped, kept and named when you edited it
+foreach ($rel in $Retired) {
+  $f = Dest $rel
+  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { continue }
+  if (Linked $rel) { $script:Skipped += "${rel}: retired, a link to your own copy, left alone"; continue }
+  $h = Sha $f
+  if (($script:Recorded.Contains($rel) -and $script:Recorded[$rel] -eq $h) -or $Known.ContainsKey($h)) { $script:Moved += "$rel (retired)" }
+  elseif ($Force -or ((-not $Yes) -and (Ask "$rel is no longer shipped and has your edits. move it to workflow-backups\?"))) { $script:Moved += "$rel (retired, your edits)" }
+  else { $script:Skipped += "${rel}: retired, no longer shipped, but you edited it. kept yours. -Force moves it to workflow-backups\"; continue }
+  Move-ToBackup $rel
+  # the folders it leaves empty go too, never skills\, tools\ or hooks\ themselves
+  $d = $rel.Substring(0, [Math]::Max(0, $rel.LastIndexOf('/')))
+  while (-not $DryRun -and $d.Contains('/') -and (Test-Path -LiteralPath (Dest $d)) -and -not (Get-ChildItem -LiteralPath (Dest $d) -Force)) {
+    Remove-Item -LiteralPath (Dest $d); $d = $d.Substring(0, $d.LastIndexOf('/'))
+  }
+}
+
 # 5. optional: keep the per repo notes files out of every repo. exact paths, never all of .claude/
-$Notes = '.claude/CLAUDE.md','.claude/log.md','.claude/tbd.md','.claude/taste.md','.claude/brand.md','.claude/plans/','.claude/research/','.claude/sql/','.claude/run/','.claude/videos/'
 if ($Ignore -and (Get-Command git -ErrorAction SilentlyContinue)) {
   $gi = git config --global core.excludesFile
   if (-not $gi) {
@@ -405,24 +445,29 @@ if ($Shadow) {
 
 # 8. optional: pstack
 if ($Pstack -or (Test-Path (Dest 'skills/pstack'))) {
-  foreach ($f in 'install.sh','README.md') { Install-Group "skills/pstack/$f" (Join-Path $Src "pstack/$f") "skills/pstack/$f" }
+  foreach ($f in $PstackFiles) { Install-Group "skills/pstack/$f" (Join-Path $Src "pstack/$f") "skills/pstack/$f" }
   # models.md holds your model names: created once, never written again
-  if (-not (Test-Path (Dest 'skills/pstack/models.md'))) {
-    if (-not $DryRun) {
-      New-Item -ItemType Directory -Force -Path (Dest 'skills/pstack') | Out-Null
-      Copy-Item (Join-Path $Src 'pstack/models.md') (Dest 'skills/pstack/models.md')
+  foreach ($f in $PstackOnce) {
+    if (-not (Test-Path (Dest "skills/pstack/$f"))) {
+      if (-not $DryRun) {
+        New-Item -ItemType Directory -Force -Path (Dest 'skills/pstack') | Out-Null
+        Copy-Item (Join-Path $Src "pstack/$f") (Dest "skills/pstack/$f")
+      }
+      $script:Did += "skills/pstack/$f (yours from now on)"
     }
-    $script:Did += 'skills/pstack/models.md (yours from now on)'
   }
 }
 if ($Pstack) {
   if (Get-Command claude -ErrorAction SilentlyContinue) {
     if ($DryRun) { Write-Host 'would: install the pstack plugin' }
     else {
-      $tag = (Select-String -Path (Join-Path $Src 'pstack/install.sh') -Pattern '^TAG="(.+)"').Matches[0].Groups[1].Value
+      # pstack/install.sh is the one source: the pin and the repo are read from it, the steps below mirror it (check.sh holds them in step)
+      $pin = Join-Path $Src 'pstack/install.sh'
+      $tag = (Select-String -Path $pin -Pattern '^TAG="(.+)"').Matches[0].Groups[1].Value
+      $repo = (Select-String -Path $pin -Pattern '^REPO="(.+)"').Matches[0].Groups[1].Value
       # an install from an older pin keeps its marketplace entry: drop it, add it at this tag
       if ((claude plugin marketplace list 2>$null | Out-String) -match 'open-pstack') { claude plugin marketplace remove open-pstack }
-      claude plugin marketplace add "https://github.com/ericlitman/open-pstack.git#$tag"
+      claude plugin marketplace add "$repo#$tag"
       claude plugin install pstack@open-pstack
       claude plugin update pstack@open-pstack
       if (@(Read-Lines $cm | Where-Object { $_ -eq '@skills/pstack/models.md' }).Count -eq 0) { [IO.File]::AppendAllText($cm, "`n@skills/pstack/models.md`n") }

@@ -63,12 +63,22 @@ function source(a, tmp) {
   return { dir, label: `${ref}@${sha}` }
 }
 
+// setup/files.txt, the list the installers read: <kind> <name> a line. a ref from before it has none, then every folder is copied
+function listed(srcDir, kind) {
+  const f = path.join(srcDir, 'setup', 'files.txt')
+  if (!fs.existsSync(f)) return null
+  return fs.readFileSync(f, 'utf8').split(/\r?\n/).map(l => l.trim().split(/\s+/)).filter(w => w[0] === kind && w[1]).map(w => w[1])
+}
+
 function install(srcDir, work) {
-  const skills = path.join(work, '.claude', 'skills')
+  const skills = path.join(work, '.claude', 'skills'), tools = path.join(work, '.bench', 'tools')
   fs.mkdirSync(skills, { recursive: true })
-  fs.cpSync(path.join(srcDir, 'skills'), skills, { recursive: true })
-  fs.mkdirSync(path.join(work, '.bench', 'tools'), { recursive: true })
-  if (fs.existsSync(path.join(srcDir, 'tools'))) fs.cpSync(path.join(srcDir, 'tools'), path.join(work, '.bench', 'tools'), { recursive: true })
+  fs.mkdirSync(tools, { recursive: true })
+  const names = listed(srcDir, 'skill'), files = listed(srcDir, 'tool')
+  if (names) for (const n of names) fs.cpSync(path.join(srcDir, 'skills', n), path.join(skills, n), { recursive: true })
+  else fs.cpSync(path.join(srcDir, 'skills'), skills, { recursive: true })
+  if (files) for (const n of files) fs.cpSync(path.join(srcDir, 'tools', n), path.join(tools, n))
+  else if (fs.existsSync(path.join(srcDir, 'tools'))) fs.cpSync(path.join(srcDir, 'tools'), tools, { recursive: true })
   const rules = fs.readFileSync(path.join(srcDir, 'rules', 'RULES.md'), 'utf8')
   const local = fs.existsSync(path.join(srcDir, 'setup', 'RULES.local.md')) ? fs.readFileSync(path.join(srcDir, 'setup', 'RULES.local.md'), 'utf8') : '# my rules\n'
   fs.writeFileSync(path.join(work, '.bench', 'RULES.local.md'), local)
@@ -500,6 +510,11 @@ function selfTest() {
     const cook = fs.readFileSync(path.join(work, '.claude', 'skills', 'cook', 'SKILL.md'), 'utf8')
     t('install copies skills into the project and rewrites their paths', cook.includes(`${work}/.bench/tools/x.mjs`) && cook.includes(`${work}/.bench/no-vault/now.md`) && !cook.includes('~/'))
     t('install puts the rules and a local rules import into the project CLAUDE.md', /# rules/.test(fs.readFileSync(path.join(work, '.claude', 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(work, '.bench', 'RULES.local.md')))
+    fs.mkdirSync(path.join(fx, 'skills', 'stray')); fs.writeFileSync(path.join(fx, 'skills', 'stray', 'SKILL.md'), 'x'); fs.writeFileSync(path.join(fx, 'tools', 'stray.mjs'), '// x\n')
+    fs.mkdirSync(path.join(fx, 'setup')); fs.writeFileSync(path.join(fx, 'setup', 'files.txt'), '# list\nskill cook\r\ntool x.mjs\n')
+    const work2 = path.join(tmp, 'work2'); fs.mkdirSync(work2); install(fx, work2)
+    t('with setup/files.txt, install copies only the listed skills and tools', fs.existsSync(path.join(work2, '.claude', 'skills', 'cook', 'SKILL.md')) && fs.existsSync(path.join(work2, '.bench', 'tools', 'x.mjs'))
+      && !fs.existsSync(path.join(work2, '.claude', 'skills', 'stray')) && !fs.existsSync(path.join(work2, '.bench', 'tools', 'stray.mjs')))
     const st = stubs(work)
     const r = spawnSync(path.join(st.bin, 'gh'), ['pr', 'create'], { encoding: 'utf8' })
     t('a stub refuses and logs', r.status === 1 && fs.readFileSync(st.log, 'utf8').trim() === 'gh pr create')

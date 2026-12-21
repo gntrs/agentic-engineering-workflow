@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # the installer's own tests. every case runs in a throwaway home, nothing touches yours.
-#   bash scripts/test-install.sh          tests install.sh
-#   bash scripts/test-install.sh ps1      tests install.ps1 (needs pwsh on PATH)
+#   bash test/install.sh          tests install.sh
+#   bash test/install.sh ps1      tests install.ps1 (needs pwsh on PATH)
+# what gets installed comes from setup/files.txt, the list both installers read.
 # the upgrade cases install an old commit with its own installer first, so they need the git history (not a shallow clone).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALLER="${1:-sh}"
-OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.1 v2.0.2 v2.0.0}"
+OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.1 v2.0.2 v2.0.3 v2.0.0}"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 pass=0 fail=0
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
@@ -46,7 +47,9 @@ matches_source() { # every installed core file equals the source
     cmp -s "$src/$f" "$h/.claude/$f" || { echo "differs: $f"; return 1; }
   done
   cmp -s "$src/rules/RULES.md" "$h/.claude/RULES.md" || { echo "differs: RULES.md"; return 1; }
-  for f in responsive-probe.js probe-test.mjs brand-check.mjs ref-read.mjs ref-check.mjs record.mjs limits.mjs shadow-check.mjs; do
+  local tools; tools="$(awk '{sub(/\r$/,"")} $1=="tool"{print $2}' "$src/setup/files.txt")"
+  [ -n "$tools" ] || { echo "no tools in setup/files.txt"; return 1; }
+  for f in $tools; do
     cmp -s "$src/tools/$f" "$h/.claude/tools/$f" || { echo "differs: tools/$f"; return 1; }
   done
 }
@@ -183,6 +186,42 @@ out="$(inst "$src" "$h" --yes --force)"
 ok "--force keeps RULES.local.md too" grep -qx 'my settings' "$h/.claude/RULES.local.md"
 ok "--force replaces the edited skill" grep -qx 'a later line' "$h/.claude/skills/design/SKILL.md"
 
+echo "## a file this version no longer ships (retired)"
+h="$(newhome)"; out="$(inst "$ROOT" "$h" --yes)"; src="$(copy_source)"
+rm "$src/tools/record.mjs"; grep -v '^tool record.mjs' "$src/setup/files.txt" > "$src/files.tmp"; echo "retired tools/record.mjs" >> "$src/files.tmp"; mv "$src/files.tmp" "$src/setup/files.txt"
+out="$(inst "$src" "$h" --status)"
+ok "--status names it" grep -q '^retired: *tools/record.mjs' <<< "$out"
+before="$(tree "$h")"; out="$(inst "$src" "$h" --yes --dry-run)"
+ok "dry run changes nothing" test "$before" = "$(tree "$h")"
+out="$(inst "$src" "$h" --yes)"
+no "an untouched one is moved out" test -e "$h/.claude/tools/record.mjs"
+ok "to workflow-backups, named as retired" test -n "$(find "$h/.claude/workflow-backups" -path '*tools/record.mjs')" -a -n "$(grep 'tools/record.mjs (retired)' <<< "$out")"
+no "and left out of the manifest" grep -q ' tools/record.mjs$' "$h/.claude/workflow-manifest"
+h="$(newhome)"; out="$(inst "$ROOT" "$h" --yes)"; echo "// mine" >> "$h/.claude/tools/record.mjs"
+out="$(inst "$src" "$h" --yes)"
+ok "an edited one is kept" grep -qx '// mine' "$h/.claude/tools/record.mjs"
+ok "and named as skipped" grep -q '^skipped: tools/record.mjs: retired.*you edited it' <<< "$out"
+out="$(inst "$src" "$h" --yes --force)"
+no "--force moves the edited one out" test -e "$h/.claude/tools/record.mjs"
+ok "and your copy is in workflow-backups" test -n "$(grep -rlx '// mine' "$h/.claude/workflow-backups" 2>/dev/null)"
+h="$(newhome)"; out="$(inst "$ROOT" "$h" --yes)"; rm "$h/.claude/workflow-manifest"
+sha "$h/.claude/tools/record.mjs" | cut -d' ' -f1 >> "$src/setup/known-hashes.txt"
+out="$(inst "$src" "$h" --yes)"
+no "with no manifest, one known from an old version is moved out too" test -e "$h/.claude/tools/record.mjs"
+# a whole skill folder retired, file by file: the folders it empties go, skills/ stays, a file of yours keeps its folder
+old="$(copy_source)"; mkdir -p "$old/skills/oldskill/references"; echo "old skill" > "$old/skills/oldskill/SKILL.md"; echo "old ref" > "$old/skills/oldskill/references/x.md"
+echo "skill oldskill" >> "$old/setup/files.txt"
+new="$(copy_source)"; printf 'retired skills/oldskill/SKILL.md\nretired skills/oldskill/references/x.md\n' >> "$new/setup/files.txt"
+h="$(newhome)"; out="$(inst "$old" "$h" --yes)"
+ok "a nested retired setup installs first" test -f "$h/.claude/skills/oldskill/references/x.md"
+out="$(inst "$new" "$h" --yes)"
+no "a retired skill folder is gone, nested folders too" test -e "$h/.claude/skills/oldskill"
+ok "skills/ itself stays" test -f "$h/.claude/skills/cook/SKILL.md"
+h="$(newhome)"; out="$(inst "$old" "$h" --yes)"; echo mine > "$h/.claude/skills/oldskill/my-notes.md"
+out="$(inst "$new" "$h" --yes)"
+ok "a file of yours keeps its folder" grep -qx mine "$h/.claude/skills/oldskill/my-notes.md"
+no "while the retired files and their empty folder go" test -e "$h/.claude/skills/oldskill/references"
+
 echo "## old backup folders inside skills/ are moved out"
 h="$(newhome)"; mkdir -p "$h/.claude/skills/cook.bak-20250101-000000" "$h/.claude/skills/mine.bak-1"
 echo x > "$h/.claude/skills/cook.bak-20250101-000000/SKILL.md"; echo x > "$h/.claude/skills/mine.bak-1/SKILL.md"; echo x > "$h/.claude/RULES.md.bak-20250101-000000"
@@ -274,6 +313,23 @@ if command -v node >/dev/null 2>&1; then
     out="$(inst "$ROOT" "$h" --uninstall)"
     no "uninstall takes the hook file" test -e "$h/.claude/hooks/ensure-node-modules.sh"
     ok "and its entry out of settings.json, the ask list stays" q '!s.hooks && s.permissions.ask.length>5'
+
+    echo "## the node_modules hook, quoting"
+    # a home with no space keeps the bare path, byte for byte, so an existing entry is left alone
+    h="$(newhome)"; out="$(inst "$ROOT" "$h" --yes --with-hooks)"; before="$(sha "$h/.claude/settings.json")"
+    out="$(inst "$ROOT" "$h" --yes --with-hooks)"
+    ok "an existing unquoted entry in a plain home is left alone" test "$before" = "$(sha "$h/.claude/settings.json")"
+    h="$WORK/hook home"; mkdir -p "$h"; out="$(inst "$ROOT" "$h" --yes --with-hooks)"
+    hc() { node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.stdout.write((s.hooks?.PreToolUse||[]).flatMap(e=>e.hooks).map(x=>x.command).join("\n"))' "$h/.claude/settings.json"; }
+    ok "a home with a space registers the path quoted for the shell" test "$(hc)" = "'$h/.claude/hooks/ensure-node-modules.sh'"
+    ok "and the shell runs it" bash -c 'printf "{\"tool_input\":{\"command\":\"ls\"},\"cwd\":\"/\"}" | sh -c "$1"' _ "$(hc)"
+    node -e 'const f=process.argv[1];const s=JSON.parse(require("fs").readFileSync(f,"utf8"));s.hooks.PreToolUse[0].hooks[0].command=process.argv[2];require("fs").writeFileSync(f,JSON.stringify(s))' "$h/.claude/settings.json" "$h/.claude/hooks/ensure-node-modules.sh"
+    out="$(inst "$ROOT" "$h" --yes --with-hooks)"
+    ok "an old unquoted entry there ends as one quoted entry" test "$(hc)" = "'$h/.claude/hooks/ensure-node-modules.sh'"
+    before="$(sha "$h/.claude/settings.json")"; out="$(inst "$ROOT" "$h" --yes --with-hooks)"
+    ok "a re-run changes nothing" test "$before" = "$(sha "$h/.claude/settings.json")"
+    out="$(inst "$ROOT" "$h" --uninstall)"
+    ok "uninstall takes the quoted entry out" test -z "$(hc)"
   fi
 fi
 

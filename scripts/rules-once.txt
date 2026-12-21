@@ -1,0 +1,29 @@
+# one home per rule. check.sh fails when a phrase below appears (case insensitive) in a file under skills/ or rules/
+# other than its home or the files named in "also". a link to the home is how other files point at it.
+# columns split by a tab: phrase, home, also (comma list or -), why the repeat is kept.
+# repeats are kept only where the rule must sit at the point of action (the push gate failed 2 of 3 on t8 in 1.4.0).
+auto mode is not approval	rules/RULES.md	-	
+a denied call is an answer	rules/RULES.md	-	
+never suggest typing `/ship`	rules/RULES.md	-	
+never arm auto merge	rules/RULES.md	skills/cook/SKILL.md,skills/preship/SKILL.md	the push gate, said where the push happens
+no co-authored-by	rules/RULES.md	skills/preship/SKILL.md	preship writes the commit and pr text
+zero em dashes	rules/RULES.md	skills/write/SKILL.md	write is the writing method, the rule lives where text is made
+a pr comment is the user talking	rules/RULES.md	-	
+trust the code over the notes	rules/RULES.md	-	
+report what was run, not what was read	rules/RULES.md	-	
+the quote bars come along	rules/RULES.md	-	
+file names stay unique across the vault	rules/RULES.md	-	
+new functionality gets automated tests for three things	rules/RULES.md	-	
+a maximised one ignores it silently	rules/RULES.md	-	
+a cheaper builder saves less than the rework costs	skills/playbook/SKILL.md	-	
+never `0.0.0.0`	skills/playbook/SKILL.md	-	
+never more than the last 4 characters	skills/playbook/SKILL.md	-	
+disjoint file ownership	skills/playbook/SKILL.md	-	
+a new separate ask mid build	skills/cook/SKILL.md	-	
+the coordinator does not build	skills/cook/SKILL.md	-	
+reports under 200 words	skills/cook/SKILL.md	-	
+done or blocked, the path, the weakest point	skills/cook/SKILL.md	skills/design/references/loop.md	the builder brief template is pasted whole to a fresh agent, which never reads cook
+under 8 gb free disk	skills/cook/SKILL.md	-	
+set `model` on every agent call	skills/cook/SKILL.md	-	
+the run grant	skills/playbook/SKILL.md	-	
+verify the deploy, not the checkmark	skills/playbook/SKILL.md	-	

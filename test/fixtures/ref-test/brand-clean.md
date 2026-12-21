@@ -40,4 +40,4 @@ last checked: 2026-11-04
 |---|---|---|---|---|---|
 | <people list> | <url or file> | <read, user pic, user file, unread> | <.claude/refs/...> | <date> | <what was read> |
 | home | http://localhost:4321/ | read | refs/site-2026-11-04 | 2026-11-04 | face Planted Display, body Planted Text 17px, button #1f6feb, radius 7px, row 48px |
-| list | shot.png | user pic | tools/ref-test/refs/file-shot-2026-11-04/shot.png | 2026-11-04 | inferred, read by eye |
+| list | shot.png | user pic | test/fixtures/ref-test/refs/file-shot-2026-11-04/shot.png | 2026-11-04 | inferred, read by eye |

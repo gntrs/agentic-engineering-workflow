@@ -1,6 +1,6 @@
 # briefs: how to ask, and how cook hands work out
 
-one shape for both directions: the user asking an agent, and cook briefing a builder. a brief in this shape needs no follow up question.
+part of `playbook`. one shape for both directions, the user asking an agent and cook briefing a builder, so a brief needs no follow up question.
 
 ## the shape
 
@@ -15,13 +15,11 @@ the user owns taste and direction. the agent owns execution: it decides everythi
 
 ## decide or wait
 
-the one rule. playbook, cook and the mistake ledger point here.
-
 - **reversible work on the task** (a name, a layout inside a page, a library swap): decide, build, say so in the recap.
 - **undoing or deleting something the user made or is asking about** waits, even when it could be put back: say what you would do and wait. reversible is not free there.
 - **outward, irreversible or taste** (a push, a delete, a migration on real data, how the product feels): leave it open. build the plain version behind a seam, or skip it and do other work.
 
-a builder brief adds, per the hard rules in the playbook: the files it owns and the ones it must not touch, the contract it builds against, its slice of the finish line, the user's words verbatim, the report file, and the absolute path of the run's asks file (below).
+a builder brief adds, per the playbook's hard rules: the files it owns and the ones it must not touch, the contract it builds against, its slice of the finish line, the user's words verbatim, the report file, the absolute path of the run's asks file (below), and `model` set on the call ([cook](../../cook/SKILL.md#1-size-it)).
 
 ## when a lane needs another
 
@@ -35,50 +33,38 @@ builders are subagents. they cannot message each other, and each may sit in its 
 
 ## when the user is away
 
-the user is away when they said so or a `/deep` run grant is in force. silence alone does not count: nothing wakes the agent to notice it. this is the one definition. cook and the budget check point here.
+the user is away when they said so ("going to bed", "back later"), or a `/deep` run is going under a grant they gave. silence alone does not count: nothing wakes the agent to notice it. this is the one definition.
 
-- a question that blocks one piece parks under `## the user, now` with a default, and the agent moves to the next piece that does not depend on it. it never sits and waits.
-- what to decide and what to leave open: [decide or wait](#decide-or-wait). being away changes neither list.
-- questions batch into one ping, ordered by what each one unblocks. never one ping per question.
+- being away changes nothing in [decide or wait](#decide-or-wait), and blocking questions park either way (cook section 4).
+- the questions batch into one ping, ordered by what each one unblocks. never one ping per question.
 
 ## worked examples
 
-abstract on purpose, so they carry to any project. the app: a cat feeder, with a phone screen (next feed, feed now, history), a small api (schedules, a feed log, a device that can be offline) and a database of three tables.
+abstract on purpose, so they carry to any project: a cat feeder with a phone screen (next feed, feed now, history), a small api (schedules, a feed log, a device that can be offline) and three tables.
 
 ### a bug: "history shows yesterday's feeds as today"
 
-- lane: build. one unknown, so one explorer reads the history query and the date handling. no builder split: one file area, the main thread fixes it.
-- first a failing test that reproduces it (a feed at 23:30 in a timezone ahead of the server). then the fix at the root (store utc, convert at the edge), not a patch in the list view.
-- finish line: the repro test fails before and passes after, the suite stays green.
+build lane, one explorer on the history query and the date handling, the main thread fixes it. first a failing test that reproduces it (a feed at 23:30 in a timezone ahead of the server), then the fix at the root (store utc, convert at the edge), not a patch in the list view. finish line: the repro fails before and passes after, the suite stays green.
 
 ### a feature over front and back: "add skip next feed"
 
-the ask, in the six steps:
-
 1. **what I want:** a "skip next feed" button on the phone screen. one tap skips the next scheduled feed, the ones after it stay.
-2. **preferences:** do reuse the schedule table and the screen's button style. do not add a confirm dialog or a new library.
+2. **preferences:** reuse the schedule table and the screen's button style. no confirm dialog, no new library.
 3. **what I know:** the device can be offline when I tap. skipping the last feed of the day moves to tomorrow's first. a double tap must not skip two.
-4. **research:** none. the api and the screen are known.
-5. **variations:** what the screen says after the tap is taste, so two: a line under the button ("skipped, next at 18:00") or the skipped time struck through in the list. your pick first.
-6. **finish line:** the 6 tests below green, the screen at 390 and 1440 px with 0 overflow.
+4. **research:** none.
+5. **variations:** the text after the tap is taste: a line under the button ("skipped, next at 18:00") or the skipped time struck through in the list. your pick first.
+6. **finish line:** 6 tests (skip, skip twice, skip offline, skip the last feed of the day, bad id, no schedule), the screen at 390 and 1440 px with 0 overflow.
 
-- lane: build. two pieces, so a contract first, in the plan: `POST /schedules/:id/skip` returns the next feed time; the screen shows "skipped, next at 18:00".
-- two builders start in one message. the api builder owns the routes and the schedule table. the screen builder owns the screen and builds against a fake of the contract. the main thread owns the router, the shared types and the wiring.
-- a builder that needs something from the other writes it to the asks file at the path in its brief, re-reads it before it reports, and names any unanswered ask as open ([the loop](#when-a-lane-needs-another)). the main thread answers and continues that builder. a change to the contract goes through the main thread, which tells both.
-- each lane gets its cold read the moment it lands, while the other still runs.
-- finish line: 6 tests (skip, skip twice, skip with the device offline, skip the last feed of the day, bad id, no schedule), the screen at 390 and 1440 px with 0 overflow.
+build lane, two pieces, so the plan holds a contract: `POST /schedules/:id/skip` returns the next feed time. two builders start in one message: the api builder owns the routes and the schedule table, the screen builder owns the screen and builds against a fake of the contract. the main thread owns the router, the shared types and the wiring. asks go through the asks file, each lane gets its cold read as it lands.
 
-### a research ask: "what is the best way to schedule feeds when the device sleeps"
+### a research ask: "how should feeds be scheduled when the device sleeps"
 
-- lane: build, no code. two explorers in one message: one reads how the device wakes and what the api already stores, one reads how other scheduled devices handle a missed window.
-- the answer: two or three options with what each costs, the pick named first, and the edge cases each one leaves open. the ask ends at the answer.
+build lane, no code. two explorers in one message: how the device wakes and what the api stores, and how other scheduled devices handle a missed window. the answer: two or three options with what each costs, the pick first, the edge cases each leaves open. it ends at the answer.
 
-### the same app, built from a one page brief
+### the whole app from a one page brief
 
-- lane: deep. a plan with an edge case register and a checkable finish line, a cold read of the plan before any builder starts.
-- a contract for the whole app first: the three tables, the routes, the screen's data. then builders by surface (api, screen, device fake), started together, each on its own files.
-- the main thread never builds a piece. it holds the plan, answers the lanes, wires and reviews.
+deep lane: a contract for the whole app first (the tables, the routes, the screen's data), then one builder per surface (api, screen, device fake).
 
 ## one coordinator, two models
 
-whether a stronger coordinator needs less spelled out than a lighter one is a guess until it is measured. until then, every coordinator writes the full shape above, whichever model it runs on.
+whether a stronger coordinator needs less spelled out is a guess until measured. until then every coordinator writes the full shape, whichever model it runs on.
