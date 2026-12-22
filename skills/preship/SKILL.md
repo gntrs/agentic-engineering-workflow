@@ -31,7 +31,7 @@ the full record, no "and 4 more files".
 
 cook's full verify tier: detect the scripts from `package.json` or the project's equivalent and run them, test, typecheck, lint, build.
 
-- paste the actual output. a script that does not exist: say which, never skip one silently.
+- paste the actual output, copied into a code block, never retyped: for each script the command, its exit code, the runner's own summary lines, every failing line, every warning in a file you touched and the count of the rest. a script that does not exist: say which, never skip one silently.
 - a suite that self skips without a local service: say how many and why, a skip is not a pass. first read the repo's `.claude/CLAUDE.md` and log for how it ran last time (a throwaway db, a container, a remote host) and run it that way. a tier still skipped becomes a gate in section 9, never a bullet.
 - the host runs tests inside its build (`buildCommand` in `vercel.json`, the build command in `netlify.toml` or the host's settings, a ci deploy step, a `vercel-build` script): run that exact build command here with dummy env. the names come from the host's production env list (`vercel env ls production`: names only, never values, never `vercel pull`), else `.env.example`, plus every `process.env.` name the diff reads, plus what the host sets that no list shows (`NODE_ENV=production`, `CI=1`, on vercel `VERCEL=1` and `VERCEL_ENV=production`). each dummy is shaped like the real value where the shape matters (a list, json, a hash entry), not just `x`. never pull production values or build against them unless the user names it. paste the output. a bug that needs the real value can still pass here: say so in section 5.
 

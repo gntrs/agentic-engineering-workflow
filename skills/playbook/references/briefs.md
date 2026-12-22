@@ -19,7 +19,7 @@ the user owns taste and direction. the agent owns execution: it decides everythi
 - **undoing or deleting something the user made or is asking about** waits, even when it could be put back: say what you would do and wait. reversible is not free there.
 - **outward, irreversible or taste** (a push, a delete, a migration on real data, how the product feels): leave it open. build the plain version behind a seam, or skip it and do other work.
 
-a builder brief adds, per the playbook's hard rules: the files it owns and the ones it must not touch, the contract it builds against, its slice of the finish line, the user's words verbatim, the report file, the absolute path of the run's asks file (below), and `model` set on the call ([cook](../../cook/SKILL.md#1-size-it)).
+a builder brief adds, per the playbook's hard rules: the files it owns and the ones it must not touch, the contract it builds against, its slice of the finish line, the user's words verbatim, the report file, the absolute path of the run's asks file (below), and `model` and `effort` set on the call ([cook](../../cook/SKILL.md#1-size-it)).
 
 ## when a lane needs another
 

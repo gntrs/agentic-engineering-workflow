@@ -79,7 +79,7 @@ it starts small and moves up a lane if the work fights back.
 | **stove** (build) | one feature or bug you know | helpers started together, split by files, reviewed as they land |
 | **slow cook** (/deep) | unfamiliar code, broke twice, "run till done" | research, a plan, your read, up to 4 agents |
 
-stove and slow cook print a `/goal` with a finish line you can check, so the session can't stop short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
+stove and slow cook write a finish line in numbers and a ready `/goal` into the notes, to paste if the session stops short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
 
 not a lane, its own door: **the grill** (`/bbq`), for when it has to exist tonight.
 
@@ -149,14 +149,14 @@ these load on their own:
 |---|---|
 | "done." it is not done | a finish line you can check, and the app actually run |
 | it forgets everything after a compact | the state lives in a file, a fresh agent picks it up |
-| a review at the end sends it all back | the plan read cold first, each piece reviewed as it lands |
+| a review at the end sends it all back | the plan read cold as the work starts, each piece reviewed as it lands |
 | a push you never asked for | nothing leaves without your yes |
 | you say "too busy" for the fifth time | it wrote it down the first time |
 
 ### why it's fast
 
 - **no waiting in line.** everything independent starts in one message: explorers, builders, the plan's reviewer.
-- **it reviews itself, early.** the plan is read before anyone builds, each piece the moment it lands, and the findings are fixed without you asking.
+- **it reviews itself, early.** the plan gets a cold read while the sure parts start, each piece the moment it lands, and the findings are fixed without you asking.
 - **heavy tools by name only.** a design panel or a second review runs when the job calls for it, not on every feature and not on every phase of a big pr.
 - **parallel.** up to 4 agents, fewer on less ram. each owns its own files, so nothing collides.
 - **the coordinator doesn't build,** so its context stays small.

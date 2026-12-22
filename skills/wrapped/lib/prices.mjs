@@ -3,7 +3,7 @@
 // (model pricing, prompt caching, fast mode and long context sections), read on PRICES_DATE.
 // usd per million tokens, claude api first party, standard speed, global routing. a model missing here is
 // shown as unpriced and adds nothing, it is never guessed from a sibling.
-export const PRICES_DATE = '2026-12-03'
+export const PRICES_DATE = '2026-12-22'
 
 // [input, 5 min cache write, 1 hour cache write, cache read, output]
 const row = (input, write5m, write1h, read, output) => ({ input, write5m, write1h, read, output })
@@ -14,6 +14,7 @@ export const PRICES = {
   'claude-mythos-5-1': row(10, 12.5, 20, 0.25, 50),
   'claude-fable-5': row(10, 12.5, 20, 1, 50),
   'claude-mythos-5': row(10, 12.5, 20, 1, 50),
+  'claude-opus-5-6': row(4, 5, 8, 0.20, 20),
   'claude-opus-5-5': row(4, 5, 8, 0.20, 20),
   'claude-opus-5': row(5, 6.25, 10, 0.50, 25),
   'claude-opus-4-8': row(5, 6.25, 10, 0.50, 25),
@@ -22,6 +23,7 @@ export const PRICES = {
   'claude-opus-4-5': row(5, 6.25, 10, 0.50, 25),
   'claude-opus-4-1': row(15, 18.75, 30, 1.50, 75),
   'claude-opus-4': row(15, 18.75, 30, 1.50, 75),
+  'claude-sonnet-5-6': row(2, 2.5, 4, 0.10, 10),
   'claude-sonnet-5-5': row(2, 2.5, 4, 0.10, 10),
   'claude-sonnet-5': row(2, 2.5, 4, 0.20, 10),
   'claude-sonnet-4-6': row(3, 3.75, 6, 0.30, 15),
@@ -36,14 +38,14 @@ export const LONG_PROMPT = 100000
 const LONG = { 'claude-haiku-5-5': row(0.50, 0.625, 1, 0.05, 2.50) }
 
 // fast mode: input and output listed, the cache multipliers apply on top, so every token type scales by the same factor
-const FAST = { 'claude-fable-5-2': 2, 'claude-mythos-5-2': 2, 'claude-opus-5-5': 2, 'claude-opus-5': 2 }
+const FAST = { 'claude-fable-5-2': 2, 'claude-mythos-5-2': 2, 'claude-opus-5-6': 2, 'claude-opus-5-5': 2, 'claude-opus-5': 2 }
 
 export const NAMES = {
   'claude-fable-5-2': 'Fable 5.2', 'claude-mythos-5-2': 'Mythos 5.2', 'claude-fable-5-1': 'Fable 5.1', 'claude-mythos-5-1': 'Mythos 5.1',
   'claude-fable-5': 'Fable 5', 'claude-mythos-5': 'Mythos 5', 'claude-mythos-preview': 'Mythos Preview',
-  'claude-opus-5-5': 'Opus 5.5', 'claude-opus-5': 'Opus 5', 'claude-opus-4-8': 'Opus 4.8', 'claude-opus-4-7': 'Opus 4.7',
+  'claude-opus-5-6': 'Opus 5.6', 'claude-opus-5-5': 'Opus 5.5', 'claude-opus-5': 'Opus 5', 'claude-opus-4-8': 'Opus 4.8', 'claude-opus-4-7': 'Opus 4.7',
   'claude-opus-4-6': 'Opus 4.6', 'claude-opus-4-5': 'Opus 4.5', 'claude-opus-4-1': 'Opus 4.1', 'claude-opus-4': 'Opus 4',
-  'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-sonnet-5': 'Sonnet 5', 'claude-sonnet-4-6': 'Sonnet 4.6', 'claude-sonnet-4-5': 'Sonnet 4.5',
+  'claude-sonnet-5-6': 'Sonnet 5.6', 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-sonnet-5': 'Sonnet 5', 'claude-sonnet-4-6': 'Sonnet 4.6', 'claude-sonnet-4-5': 'Sonnet 4.5',
   'claude-sonnet-4': 'Sonnet 4', 'claude-haiku-5-5': 'Haiku 5.5', 'claude-haiku-4-5': 'Haiku 4.5',
 }
 

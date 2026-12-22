@@ -21,7 +21,7 @@ link: <where a preview would go, or "local only">
 ```
 
 - **time box.** `/bbq 2h <thing>` gives it, else pick one from the size of the ask (30 minutes, 2 hours, a day). an agent has no clock: run `date` now, write the start and end into `## cooking`, run `date` after every round. at the box, stop and report whatever stands.
-- **the goal line.** cook's, right under the block, then keep going: `/goal <topic>: the demo path walks end to end, the smoke test is green, /preship block printed. stop there.`
+- **the goal line.** into `## cooking` beside the box and the demo path, and into the ending when the demo path does not walk yet. then keep going: `/goal <topic>: the demo path walks end to end, the smoke test is green, /preship block printed. stop there.`
 - **link.** a hackathon is judged from a link: name a deploy cli already logged in (the repo's host, else whichever answers), else `local only`. nothing is deployed before the user's yes.
 - **stack.** the repo's own. an empty folder: what `~/.claude/RULES.local.md` names, else the most boring thing that renders the idea, fewest dependencies, one command to run.
 - **one question, only when a wrong guess throws away the whole run** (which of two products, which data). anything else: decide, write it under assuming, go.

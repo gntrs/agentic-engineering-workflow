@@ -11,7 +11,7 @@ the reviewer did not watch the work happen, which is the point: it gets the arti
 
 one subagent, read only, on cook's table: the lane review row for a plan or one lane, the final review row for the whole or a demo. its prompt holds only:
 
-1. **the target.** a plan: its path, or on the build lane the ten lines pasted whole. one lane: its diff and its brief. the whole: the branch name and `git diff main...HEAD` plus uncommitted changes, or the pr number. a demo (from `/bbq`): the running url and the demo path, walked, not read.
+1. **the target.** a plan: its path (on the build lane, `plan:` in `## cooking`). one lane: its diff and its brief. the whole: the branch name and `git diff main...HEAD` plus uncommitted changes, or the pr number. a demo (from `/bbq`): the running url and the demo path, walked, not read.
 2. **the user's words, verbatim**, from the `## cooking` entry or the plan's first section, plus any reaction to an earlier round. never a summary.
 3. **where to read the bar:**
    - `~/.claude/RULES.md`
@@ -25,13 +25,13 @@ nothing else: no transcript, no "here is what we tried", no defence of choices. 
 
 ## what the reviewer is told to do
 
-- run it, do not just read it. tests, the build, the app if it can start. say which.
+- run it, do not just read it: tests, the build, the app if it can start. say which. a plan is read against the code, never prototyped: no browser, no sweep, no copy of the app.
 - check the ask against the result line by line. missing, extra, or misread.
 - hunt the edge case most likely to bite: empty, twice, offline, phone width, the slow path.
 - check taste: does it look and read like what the user ships, or like a generic ai page. what can still go.
 - check every rule in RULES.md against the result, hand tests and the sweep included.
 - a plan: also whether the exit predicate would catch the failure, and whether the riskiest phase runs first.
-- return:
+- return, with every finding in it, no word cap. anything your own run showed wrong (a 5xx, a stack trace, a wrong answer) is a finding, however small. on main too: say so, never leave it out:
 
 ```
 verdict: ship | fix these | redo

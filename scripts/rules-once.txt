@@ -24,6 +24,6 @@ the coordinator does not build	skills/cook/SKILL.md	-
 reports under 200 words	skills/cook/SKILL.md	-	
 done or blocked, the path, the weakest point	skills/cook/SKILL.md	skills/design/references/loop.md	the builder brief template is pasted whole to a fresh agent, which never reads cook
 under 8 gb free disk	skills/cook/SKILL.md	-	
-set `model` on every agent call	skills/cook/SKILL.md	-	
+set `model` and `effort` on every agent call	skills/cook/SKILL.md	-	
 the run grant	skills/playbook/SKILL.md	-	
 verify the deploy, not the checkmark	skills/playbook/SKILL.md	-	

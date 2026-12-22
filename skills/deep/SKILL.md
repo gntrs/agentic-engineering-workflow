@@ -15,7 +15,7 @@ cook's deep row. brownfield, unfamiliar, "still broken" twice or a failed swarm:
 
 past about 40 percent of a context, quality drops. a bloated or apologising context is restarted from the last file, never resteered. subagents exist for context control, not job titles.
 
-each builder and reviewer's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), so the coordinator does not compact mid run.
+each lane's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), so the coordinator does not compact mid run. a builder writes its own. a reviewer edits nothing: its block comes back whole, and the trail gets one row with the verdict and each finding argued or parked.
 
 ## 1. research, read only
 
@@ -41,7 +41,7 @@ deep adds to that shape (with the pstack skeleton, these and notes.md's decision
 ## 3. the cold read, then the gate
 
 1. **cold read,** cook's first review point, before the user sees the plan: `/review` on the plan's path. fix the plan or argue each point in it.
-2. **the gate, the user present.** they read the plan. the pieces it is sure of start on the stage and log path below while they read, the rest waits for their go. in the same message, one question: **"run grant: commits on `<branch>` until the predicate is met, yes?"** under it, cook's `/goal` line built from the exit predicate. it stops at `/preship`, never at merged.
+2. **the gate, the user present.** they read the plan. the pieces it is sure of start on the stage and log path below while they read, the rest waits for their go. start those first, then end the turn with the plan's path, what waits for their go, and one question, so it reaches the user word for word: **"run grant: commits on `<branch>` until the predicate is met, yes?"** under it, cook's `/goal` line built from the exit predicate. it stops at `/preship`, never at merged.
 3. **the gate, the user away** (they said so, [the one definition](../playbook/references/briefs.md#when-the-user-is-away)). the gate holds no builder. the plan's decisions for the user park under `## the user, now` with your pick as the default, and builders start on the stage and log path. one ping carries the plan's link and the grant question. a yes turns on commits from there.
 
 the stage and log path: nothing committed, pushed or sent. the run stages and logs, and the trail carries the state.

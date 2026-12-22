@@ -688,6 +688,12 @@ test('price: each token type at its own list price, cache writes 5 min and 1 hou
   // fast mode doubles every type on the models that list it, a model without a fast price is unpriced
   assert.equal(costOf({ 'claude-opus-5-5|fast': { input: MT, write5m: 0, write1h: 0, read: 0, output: MT } }).usd, 8 + 40)
   assert.deepEqual(costOf({ 'claude-haiku-4-5|fast': { input: MT, write5m: 0, write1h: 0, read: 0, output: 0 } }).unpriced, ['claude-haiku-4-5'])
+  // opus 5.6 and sonnet 5.6, out 2026-12-21: listed, named, opus with a fast price
+  const each = { input: MT, write5m: MT, write1h: MT, read: 10 * MT, output: MT }
+  assert.equal(costOf({ 'claude-opus-5-6': each }).usd, 4 + 5 + 8 + 2 + 20)
+  assert.equal(costOf({ 'claude-sonnet-5-6': each }).usd, 2 + 2.5 + 4 + 1 + 10)
+  assert.equal(costOf({ 'claude-opus-5-6|fast': { input: MT, write5m: 0, write1h: 0, read: 0, output: MT } }).usd, 8 + 40)
+  assert.deepEqual([modelName('claude-opus-5-6'), modelName('claude-sonnet-5-6')], ['Opus 5.6', 'Sonnet 5.6'])
   // a dated snapshot is priced as its model
   assert.equal(costOf({ 'claude-haiku-4-5-20251001': { input: MT, write5m: 0, write1h: 0, read: 0, output: 0 } }).usd, 1)
   assert.deepEqual(priceOf({}, 3), { usd: 0, perDay: 0, date: PRICES_DATE, unpriced: [] })

@@ -16,7 +16,7 @@ updates replace every installed skill. a lesson for everywhere is one line in `~
 
 ## how to work
 
-- **plans are written down before builders run,** and get a cold read: the deep lane's is a file in [the shape](references/notes.md#plans) the user reads, the build lane's is ten lines in chat (cook section 2).
+- **plans are written down before builders run,** and get a cold read: the deep lane's is a file in [the shape](references/notes.md#plans) the user reads, the build lane's is ten lines in `## cooking`, the gist in chat (cook section 2).
 - **you test before the user tests.** "tested" means measured on a real run.
 - **test on every OS you target.** a cross build proves it compiles, not that it runs.
 - **commits in a long run need the run grant:** asked once, recorded with date and branch in the repo's gitignored `.claude/CLAUDE.md`, gone when the run ends, never covering push, pr, comment or merge. `/deep` asks for it.

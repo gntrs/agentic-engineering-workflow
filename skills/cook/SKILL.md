@@ -38,9 +38,9 @@ every seat runs the strong model, at the effort in the role table below. that ta
 | status, sorting | low |
 
 - the names live under `## models` in `RULES.local.md`. empty: the best model the plan has. the second family never runs alone. never a small fast model by default.
-- set `model` on every agent call. a call without one is a bug.
+- set `model` and `effort` on every agent call, the effort from this table. a call missing either is a bug: with no effort set the agent runs at the session's level (medium by default on opus 5.6), whatever the table says. no effort field on the call: use an agent type that sets it, else say so in the lane line. the main thread runs at the session's effort too (`/effort`), and cook does not raise it: the lane line says "session effort" for it, never "high".
 
-say the lane in one line: `lane: build, strong model high, 1 explorer, 1 reviewer`. on build and deep the next line is a ready `/goal` for the user to paste if the session stops short, never something to wait for ([rules](references/lanes.md#the-goal-line)):
+say the lane in one line, `lane: build, main thread builds at session effort, 1 explorer, 2 reviewers at xhigh`, once section 0 is done and before any other reading, edit or agent. send only that line, in the same message as the next tool call: a longer note mid turn can reach the user only as a summary. on build and deep write a ready `/goal` into `## cooking` for the user to paste if the session stops short, never something to wait for. it also goes word for word into the message when you stop with work unfinished and nothing of yours still running ([rules](references/lanes.md#the-goal-line)):
 
 ```
 /goal <repo> <topic>: <the measured finish line>. /preship block printed. stop there.
@@ -51,10 +51,10 @@ the finish line is numbers the user can check and goes into `## cooking`. with `
 ## 2. the build lane, fast
 
 1. **one message, everything independent.** read only explorers, one per unknown, start together.
-2. **a plan of ten lines in chat:** what changes, the files each builder owns, the contract between them, the finish line as numbers. the cold read and the builders on the pieces the plan is sure of start together. an unsure piece waits for the read.
+2. **a plan of ten lines,** whole under `plan:` in `## cooking`: what changes, the files each builder owns, the contract between them, the finish line as numbers. in the same message as the tool call that writes it, and before the first edit or builder, one or two sentences in chat: what changes, the finish line in numbers, the path of that file. the cold read and the builders on the pieces the plan is sure of start together. an unsure piece waits for the read.
 3. **builders split by files.** two or more independent pieces: one builder each, started together, briefed per `playbook` `references/briefs.md`. one piece: the main thread builds it. once two or more run, and always on deep, the coordinator does not build: it owns the shared files, the contract and the wiring.
 4. **effort per the table.** high on builders, xhigh and max only on the seats it names.
-5. **reports under 200 words:** three lines back, done or blocked, the path, the weakest point. the full report goes to the file the brief names (the scratchpad, `.claude/`, deep's `<notes>/plans/`). the one report rule for every brief cook, `/deep`, `/bbq` and `design` write. `/bbq` builders keep theirs under 150.
+5. **reports under 200 words:** three lines back, done or blocked, the path, the weakest point. the full report goes to the file the brief names (the scratchpad, `.claude/`, deep's `<notes>/plans/`). the one report rule for every brief cook, `/deep`, `/bbq` and `design` write. `/bbq` builders keep theirs under 150. a reviewer is the exception: it returns `/review`'s block whole.
 6. **lanes ask each other, never the user,** through the asks file ([the loop](../playbook/references/briefs.md#when-a-lane-needs-another)).
 7. **review as it lands** (section 3). **verify fast between rounds,** the full tier before `/preship` (section 5).
 
@@ -64,7 +64,7 @@ pstack, when installed, only by name for the one tool a job calls for (`tdd`, `a
 
 on build and deep each point runs unasked, and its findings are fixed or argued unasked. asking whether to review or apply is a failure. quick lane: only the third, only when it touches money, auth, deleting data or anything that leaves the machine. every reviewer is a fresh subagent per `/review`.
 
-1. **the plan,** one cold read. deep lane: before any builder starts.
+1. **the plan,** one cold read, also when the main thread builds the one piece itself: beside the build when the plan is sure, before it when not. deep lane: before any builder starts.
 2. **each lane, the moment it lands:** its diff against its brief, its tests, its slice of the finish line, while the others run. findings go back to that builder.
 3. **the whole, before the user looks,** in the background: write the hand tests and notes while it runs, then fix or argue each finding, never apply one blind ([why](references/lanes.md#the-review-points-why)).
 
@@ -82,7 +82,7 @@ on build and deep each point runs unasked, and its findings are fixed or argued 
 
 ## 6. keep state through a compact
 
-your own `## cooking` entry atop the tbd, in [its shape](../playbook/references/notes.md#the-tbd): the task in the user's words, the lane, the claim, the finish line, done, next. update it each step, read it first after /compact or /clear.
+your own `## cooking` entry atop the tbd, in [its shape](../playbook/references/notes.md#the-tbd): the task in the user's words, the lane, the claim, the finish line, the plan, the `/goal`, done, next. update it each step, read it first after /compact or /clear.
 
 ## 7. the ending, every lane
 

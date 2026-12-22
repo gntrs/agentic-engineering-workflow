@@ -24,7 +24,7 @@ part of `cook`: the commands, reasons and details its steps point to.
 built for wall clock: the outcome of a long run without its machinery.
 
 - **one message.** never one agent, a wait, then the next. nothing unknown: no explorer. explorers and reviewers run beside a builder when they read different things; wait for an explorer only when the build depends on its answer.
-- **the plan in chat,** not a document.
+- **the plan in `## cooking`,** its gist in chat, not a document of its own.
 - **one piece, no builder.** a second agent is slower on a one file change, on anything that needs the context already in the main thread, and when two would write the same file.
 - **the main thread stays off the pieces** once two or more builders run: a main thread that builds and coordinates fills its context, gets compacted and loses the run.
 - **effort.** a higher effort on every seat doubles the wait and changes nothing.
