@@ -1,15 +1,18 @@
 ---
 name: bbq
-description: A hackathon or a prototype, a working demo in a time box, no questions. Invoke on "/bbq <thing>", "bbq this", "hack this together", "hack it together", "quick prototype", "build it fast".
+description: Only when you type /bbq <time> <thing>. A working demo in a time box, no questions.
+disable-model-invocation: true
 ---
 
 # bbq
 
-the grill: fast, hot, a bit burnt. `/cook` is for work that has to survive, this for work that has to exist by tonight. speed comes from cutting ceremony, never the user's yes or the truth about what works. cook's cap and model table hold.
+the grill: fast, hot, a bit burnt. `/cook` is for work that has to survive, this for work that has to exist by tonight. speed comes from cutting ceremony, never the user's yes or the truth about what works. [cook](../cook/SKILL.md)'s cap and model table hold. this session is at ${CLAUDE_EFFORT} effort (you see the variable's name: `printenv CLAUDE_EFFORT`). low or medium: load `cook` as a skill, for its effort and those two only, and again on later turns by its own rule. high or above: read its file, and open it again after a compact.
+
+typed with no task: the open `## cooking` entry is the task. keep its branch and its plan, redo nothing.
 
 ## 0. start in one message
 
-no questions, no plan to approve. read the ask, say this, start:
+no questions, no plan to approve. read the ask, say this, put the same block into `## cooking` under `lane: bbq`, start:
 
 ```
 bbq: <the thing>, <time box>
@@ -21,13 +24,12 @@ link: <where a preview would go, or "local only">
 ```
 
 - **time box.** `/bbq 2h <thing>` gives it, else pick one from the size of the ask (30 minutes, 2 hours, a day). an agent has no clock: run `date` now, write the start and end into `## cooking`, run `date` after every round. at the box, stop and report whatever stands.
-- **the goal line.** into `## cooking` beside the box and the demo path, and into the ending when the demo path does not walk yet. then keep going: `/goal <topic>: the demo path walks end to end, the smoke test is green, /preship block printed. stop there.`
+- **the goal line.** `/goal <topic>: the demo path walks end to end, the smoke test is green, /preship block printed. stop there.` into `## cooking`, for the user to paste, and into the ending when the demo path does not walk yet. then keep going.
 - **link.** a hackathon is judged from a link: name a deploy cli already logged in (the repo's host, else whichever answers), else `local only`. nothing is deployed before the user's yes.
 - **stack.** the repo's own. an empty folder: what `~/.claude/RULES.local.md` names, else the most boring thing that renders the idea, fewest dependencies, one command to run.
 - **one question, only when a wrong guess throws away the whole run** (which of two products, which data). anything else: decide, write it under assuming, go.
-- a branch `feat/<topic>`. a repo with real work in the tree or another session's claim on it: your own worktree, said in one line, never a question. no repo at all (an empty folder): build in the plain folder, `git init` becomes the first step of the `/preship` chain.
+- a branch `feat/<topic>`. a repo with real work in the tree or another session's claim on it: your own worktree, said in one line, never a question. no repo at all (an empty folder): build in the plain folder, notes in `.claude/` with no ignore check, and the `/preship` chain opens with `git init -b main` and the notes paths written into `.git/info/exclude`.
 - no `.claude/CLAUDE.md` in a repo: `/initiate` step 1 before the first note, nothing more of it.
-- `## cooking` holds the box and the demo path too.
 
 ## 1. the demo path first
 
@@ -91,6 +93,6 @@ debt: <the shortcuts, worst first>
 not done: <what was cut and why>
 ```
 
-then a hand test of three to five steps, then the `/preship` block and stop. its chain is `git init` when there was no repo, the commit, the push when a remote exists, and, when step 0 named a host, a preview deploy as the last step, never production. the user's one yes runs that chain and gives them the link. nothing runs before it.
+then a hand test of three to five steps, then the `/preship` block and stop. its chain is the two `git init` steps when there was no repo (then the one first commit is on main), the commit, the push when a remote exists, and, when step 0 named a host, a preview deploy as the last step, never production. the user's one yes runs that chain and gives them the link. nothing runs before it.
 
 the debt list goes in the tbd under `## debt from bbq` for `/cook`. when the thing has to survive (real users, money, data), say so in one line and hand it to `/cook`: the fakes become the task list.

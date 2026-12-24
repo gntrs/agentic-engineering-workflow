@@ -19,6 +19,15 @@ part of `cook`: the commands, reasons and details its steps point to.
 - quick lane: no goal.
 - the user already set a goal that needs their yes: say once which step only they can do, then answer each check in one line.
 
+## when it looks deep
+
+still the build lane, its cap, reviews and ending. add only what the job needs:
+
+- **unfamiliar code, "still broken" twice, a failed swarm:** research first, read only, into the notes' `research/` ([where](../../playbook/references/notes.md#where)): files and lines, the real flow, what was run for real, what could not be verified, the dead ends so far. then the plan as a file in [its shape](../../playbook/references/notes.md#plans), riskiest unknown first, its path under `plan:` in `## cooking`. its cold read comes back before the first builder starts.
+- **the user steps away:** keep going to the finish line under [the away rules](../../playbook/references/briefs.md#when-the-user-is-away): no commit without a grant, questions park, nothing outward. they are leaving in this very message: do section 0, one quick look to get the finish line's numbers, start the first background agent (an explorer, or the cold read of the plan), then end the turn with the lane line, the `/goal` line and the grant question, so all three reach them word for word. the agent landing wakes the run. after that, do not end a turn while the finish line is open and no agent of yours is running.
+- **a prototype or a hackathon:** the main flow end to end first, and the recap lists what is faked.
+- the one line, said with the lane line or where it shows mid run: `/deep is there if you want the long run: type it`, or `/bbq` the same way. once a task, never a question.
+
 ## the build lane, why it is shaped so
 
 built for wall clock: the outcome of a long run without its machinery.
@@ -27,7 +36,7 @@ built for wall clock: the outcome of a long run without its machinery.
 - **the plan in `## cooking`,** its gist in chat, not a document of its own.
 - **one piece, no builder.** a second agent is slower on a one file change, on anything that needs the context already in the main thread, and when two would write the same file.
 - **the main thread stays off the pieces** once two or more builders run: a main thread that builds and coordinates fills its context, gets compacted and loses the run.
-- **effort.** a higher effort on every seat doubles the wait and changes nothing.
+- **effort.** a skill's `effort` overrides the session both ways, so a session at xhigh or max drops to high for the turn that loads cook, and the next turn (the user's message, an agent landing) is back at the session's `/effort`. xhigh or max on every seat doubles the wait and changes nothing.
 - **short reports.** a coordinator full of pasted reports gets slow and forgets the plan.
 
 ## pstack by name
@@ -61,5 +70,5 @@ the rest route by each skill's own triggers.
 | sql or a command for them to run | one paste, in a file ([how](../../playbook/references/debugging.md#a-command-for-the-user-to-run)) |
 | "open the sql again" | reopen the newest file in that folder |
 | "open it locally" | the dev server bound per `playbook` (how to work), the port owner checked, the url opened |
-| "preview link" | the branch preview url from `gh pr view` or the host, and whether it is behind a login |
+| "preview link" | the branch preview url from `gh pr view` or the host, and whether it is behind a login. not pushed yet: `/preship`, the link comes after the yes |
 | after a push they approved | any post push step the repo's `.claude/CLAUDE.md` names (a rebuild, a restart), from the pushed tree |

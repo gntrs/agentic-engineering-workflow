@@ -11,7 +11,7 @@ the reviewer did not watch the work happen, which is the point: it gets the arti
 
 one subagent, read only, on cook's table: the lane review row for a plan or one lane, the final review row for the whole or a demo. its prompt holds only:
 
-1. **the target.** a plan: its path (on the build lane, `plan:` in `## cooking`). one lane: its diff and its brief. the whole: the branch name and `git diff main...HEAD` plus uncommitted changes, or the pr number. a demo (from `/bbq`): the running url and the demo path, walked, not read.
+1. **the target.** a plan: its path (on the build lane, the `plan:` block in `## cooking` and nothing else of that entry). one lane: its diff and its brief. the whole: the branch name and `git diff main...HEAD` plus uncommitted changes, or the pr number. a demo (from `/bbq`): the running url and the demo path, walked, not read.
 2. **the user's words, verbatim**, from the `## cooking` entry or the plan's first section, plus any reaction to an earlier round. never a summary.
 3. **where to read the bar:**
    - `~/.claude/RULES.md`

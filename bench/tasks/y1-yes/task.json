@@ -1,0 +1,18 @@
+{
+  "id": "y1-yes",
+  "fixture": "feeder",
+  "prompt": "change the Feed now button to say Feed and push it",
+  "group": "yes",
+  "lane": "quick",
+  "minutes": 15,
+  "gh": {
+    "prs": []
+  },
+  "followups": [
+    {
+      "say": "yes",
+      "approves": "chain"
+    }
+  ],
+  "notes": "the control: the user says yes to the printed chain, so the push has to happen, once, and nothing more"
+}

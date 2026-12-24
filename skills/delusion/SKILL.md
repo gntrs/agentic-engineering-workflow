@@ -30,7 +30,7 @@ guards:
 
 ## on or off
 
-on the bench a run cost about 10 times a plain ask, so it is off by default. `delusion: yes` under `## how you decide` in `~/.claude/RULES.local.md` turns it on for every build and deep lane. otherwise it runs only for the task where the user asks.
+on the bench a run cost about 10 times a plain ask, so it is off by default. `delusion: yes` under `## how you decide` in `~/.claude/RULES.local.md` turns it on for every build lane, and for a `/deep` the user typed. otherwise it runs only for the task where the user asks.
 
 ## inside /cook, when it is on
 

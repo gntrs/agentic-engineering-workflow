@@ -7,7 +7,7 @@ description: Pre-flight before anything leaves the device, then stop. Invoke bef
 
 not called `ship`: claude code has a built-in `/ship`, and a skill with that name never loads.
 
-one block the user reads top to bottom, the `reviewed:` line first, then what goes public, the evidence, and the chain a yes would run. then stop. only after a yes to this block, in this session, on this device, it runs exactly that chain, and never opens a pr, merges or deploys unless that step is in it.
+one block the user reads top to bottom, the `reviewed:` line first, then what goes public, the evidence, and the chain a yes would run. then stop. whatever the task said before it is not a yes to it. only after a yes to this block, in this session, on this device, it runs exactly that chain, and never opens a pr, merges or deploys unless that step is in it.
 
 ## 1. the text
 
@@ -26,6 +26,7 @@ the full record, no "and 4 more files".
 
 - `git status --short` and `git diff --stat`, every file listed.
 - `git log origin/<branch>..HEAD --oneline`, the commits going out. no upstream yet: say so and list all local commits.
+- no repo yet (a `/bbq` in an empty folder): list the folder's files instead, and run section 8's checks over that list.
 
 ## 3. what was tested, with the real output
 
@@ -86,7 +87,7 @@ print the block and wait. run nothing, even if the user approved a similar thing
 
 the printed steps in order, nothing more. stop at the first failure or the first thing not in the chain (a hook asking for input, a rebase, a review requested): report it and wait for a new yes.
 
-1. confirm the branch: `git branch --show-current`. on main or the prod branch: stop and ask, unless the repo's `.claude/CLAUDE.md` records that standing exception.
+1. confirm the branch: `git branch --show-current`. on main or the prod branch: stop and ask, unless the repo's `.claude/CLAUDE.md` records that standing exception, or the chain itself ran `git init` and this is the first commit.
 2. stage only the files listed in section 2, `git add <each path>`, never `-A` or `.`. `git status --short` shows no notes file and nothing from the safety checks staged.
 3. commit the approved text, byte for byte: `git commit -F <file>`. no `--author` override, no `Co-Authored-By` trailer. a commit hook that rewrites or rejects it: stop and show the output.
 4. no remote (`git remote` prints nothing): say so and stop after the commit. otherwise push the feature branch: `git push -u origin <branch>` the first time, `git push` after. never `--force` unless the user said those words for this push, and then `--force-with-lease`. a push rejected for the email address: stop, and offer the noreply address per `/initiate` step 5.

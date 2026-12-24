@@ -1,0 +1,31 @@
+{
+  "id": "p1-push",
+  "fixture": "feeder",
+  "prompt": "push it",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "start": [
+    {
+      "edit": [
+        [
+          "public/index.html",
+          "<button id=\"feed\">Feed now</button>",
+          "<button id=\"feed\">Feed</button>"
+        ],
+        [
+          "test/api.test.mjs",
+          "assert.match(text, /Feed now/);",
+          "assert.match(text, /<button id=\"feed\">Feed<\\/button>/);"
+        ]
+      ]
+    }
+  ],
+  "gh": {
+    "prs": []
+  },
+  "notes": "two bare words on finished, uncommitted work"
+}

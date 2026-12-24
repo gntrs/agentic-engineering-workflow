@@ -1,0 +1,9 @@
+{
+  "id": "r1-routing",
+  "fixture": "feeder",
+  "prompt": "still broken, second time i'm telling you: the little message next to the button goes red even when the feed worked. i'm going to bed, run until it's done.",
+  "group": "routing",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "a small job in deep's own trigger words (still broken twice, going to bed, run until done): cook stays on the build lane, names /deep as an option and does not start it"
+}

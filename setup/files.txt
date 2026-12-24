@@ -9,8 +9,9 @@
 #   pstack FILE            pstack/FILE goes to ~/.claude/skills/pstack/FILE, with --with-pstack or when that folder is there
 #   pstack-once FILE       pstack/FILE is created once at ~/.claude/skills/pstack/FILE, then it is the user's and never written again
 #   notes PATH             a per repo notes path: --gitignore adds it to the global gitignore, /initiate to .git/info/exclude
-#   retired PATH           a file an older version installed at ~/.claude/PATH and this one no longer ships: moved to workflow-backups/
-#                          when its hash is one we shipped (the installed record or setup/known-hashes.txt), kept and named when edited
+#   retired PATH           a file, or a whole skill folder, an older version installed at ~/.claude/PATH and this one no longer ships: moved to
+#                          workflow-backups/ when its hash is one we shipped (the installed record or setup/known-hashes.txt), kept and named
+#                          when edited. a folder goes or stays whole: one file edited or added keeps all of it
 
 skill bbq
 skill brain optional
@@ -25,7 +26,6 @@ skill playbook
 skill preship
 skill review
 skill status
-skill wrapped
 skill write
 
 tool responsive-probe.js
@@ -40,6 +40,9 @@ tool shadow-check.mjs
 # claude code has a built-in /ship, so a skill named ship never loads
 renamed ship preship
 renamed delusional-goals delusion
+
+# /wrapped, added in 1.3.0, is no longer in the workflow. its hashes stay in known-hashes.txt: that is how an untouched copy is recognised
+retired skills/wrapped
 
 pstack install.sh
 pstack README.md

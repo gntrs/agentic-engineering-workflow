@@ -111,13 +111,14 @@ opt() { # opt CURRENT "question" -> 1 or 0. --yes never turns an optional part o
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 recorded() { [ -f "$MANIFEST" ] || return 0; awk -v p="$1" '$2==p{print $1; exit}' "$MANIFEST"; }
 known() { [ -f "$SRC/setup/known-hashes.txt" ] && grep -qxF "$1" "$SRC/setup/known-hashes.txt"; }
+ours() { [ -n "$2" ] && { [ "$2" = "$(recorded "$1")" ] || known "$2"; }; } # ours REL HASH: a copy we shipped. no hash, a file we cannot read, is never one
 installed_version() { [ -f "$MANIFEST" ] && sed -n 's/^# workflow //p' "$MANIFEST" | head -1; }
 # state SRCFILE DESTFILE REL -> new | same | clean (yours matches a copy we shipped) | edited
 state() {
   [ -e "$2" ] || { echo new; return; }
   local h; h="$(sha "$2")"
   if [ "$h" = "$(sha "$1")" ]; then echo same
-  elif [ "$h" = "$(recorded "$3")" ] || known "$h"; then echo clean
+  elif ours "$3" "$h"; then echo clean
   else echo edited; fi
 }
 linked() { # linked REL: true when REL or a folder above it inside ~/.claude is a symlink (your own copy, kept elsewhere)
@@ -136,6 +137,30 @@ backup() { # backup REL: move ~/.claude/REL into this run's backup folder
 pairs_of() { # pairs_of SRC REL -> lines of "srcfile|rel" for a file or every file in a folder
   if [ -d "$1" ]; then (cd "$1" && find . -type f ! -name .DS_Store | sed 's|^\./||' | LC_ALL=C sort) | while IFS= read -r f; do echo "$1/$f|$2/$f"; done
   else echo "$1|$2"; fi
+}
+# a skill folder we renamed or retired goes out whole or stays whole: half a skill is a broken command
+folder_files() { (cd "$CLAUDE_DIR/$1" && find . \( -type f -o -type l \) ! -name .DS_Store | sed 's|^\./||' | LC_ALL=C sort); } # folder_files REL
+folder_edits() { # folder_edits REL FILES -> " a b", the ones that are not a copy we shipped: you edited or added them. a link is always yours
+  local f out=""
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if linked "$1/$f" || ! ours "$1/$f" "$(sha "$CLAUDE_DIR/$1/$f" 2>/dev/null)"; then out="$out $f"; fi
+  done <<< "$2"
+  printf '%s' "$out"
+}
+folder_shipped() { # folder_shipped REL FILES: true when we installed any of it. a skill of your own that only has the name is not ours to call retired
+  local f
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ -n "$(recorded "$1/$f")" ] || ours "$1/$f" "$(sha "$CLAUDE_DIR/$1/$f" 2>/dev/null)"; then return 0; fi
+  done <<< "$2"
+  return 1
+}
+folder_out() { # folder_out REL FILES: every file to workflow-backups/
+  local f
+  while IFS= read -r f; do [ -n "$f" ] && backup "$1/$f"; done <<< "$2"
+  # what is left is finder litter and empty folders: it goes too, so the folder is gone and the next run is quiet
+  [ $DRY -eq 1 ] || { find "$CLAUDE_DIR/$1" -type f -name .DS_Store -delete; find "$CLAUDE_DIR/$1" -depth -type d -empty -exec rmdir {} \; ; } 2>/dev/null || true
 }
 # install_group LABEL SRC REL: one skill folder or one file, all or nothing.
 # a group with a file you edited is left alone and named, unless --force or you say yes.
@@ -230,7 +255,9 @@ if [ "$MODE" = status ]; then
     [ -d "$CLAUDE_DIR/skills/${pair%%:*}" ] && echo "renamed:   skills/${pair%%:*} is skills/${pair#*:} now. the installer moves the old folder out unless you edited it"
   done
   for rel in $RETIRED; do
-    [ -f "$CLAUDE_DIR/$rel" ] && echo "retired:   $rel is no longer shipped. the installer moves it out unless you edited it"
+    [ -e "$CLAUDE_DIR/$rel" ] || continue
+    if [ -d "$CLAUDE_DIR/$rel" ] && ! folder_shipped "$rel" "$(folder_files "$rel")"; then continue; fi
+    echo "retired:   $rel is no longer shipped. the installer moves it out unless you edited it"
   done
   echo "$behind files behind the source, $edited edited by you. run the installer to update the ones you did not edit."
   exit 0
@@ -332,13 +359,7 @@ for pair in $RENAMED; do
   old="${pair%%:*}" new="${pair#*:}" rel="skills/${pair%%:*}"
   [ -d "$CLAUDE_DIR/$rel" ] || continue
   if linked "$rel"; then skipped+=("$rel: a link to your own copy, left alone. it is /$new now"); continue; fi
-  files="$(cd "$CLAUDE_DIR/$rel" && find . -type f ! -name .DS_Store | sed 's|^\./||' | LC_ALL=C sort)"
-  edited=""
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    h="$(sha "$CLAUDE_DIR/$rel/$f")"
-    [ "$h" = "$(recorded "$rel/$f")" ] || known "$h" || edited="$edited $f"
-  done <<< "$files"
+  files="$(folder_files "$rel")" edited="$(folder_edits "$rel" "$files")"
   if [ -n "$edited" ] && ! { [ $FORCE -eq 1 ] || { [ $YES -eq 0 ] && ask "$rel has your edits (${edited# }). it is /$new now. move it to workflow-backups/?"; }; }; then
     if [ "$old" = ship ]; then
       skipped+=("$rel: you edited${edited}. kept yours. it is /$new now and claude code has a built-in /$old, so yours does not load. your additions go in ~/.claude/RULES.local.md under \`before /preship:\`, then --force moves the old folder to workflow-backups/")
@@ -347,9 +368,7 @@ for pair in $RENAMED; do
     fi
     continue
   fi
-  while IFS= read -r f; do [ -n "$f" ] && backup "$rel/$f"; done <<< "$files"
-  # what is left is finder litter and empty folders: it goes too, so the folder is gone and the next run is quiet
-  [ $DRY -eq 1 ] || { find "$CLAUDE_DIR/$rel" -type f -name .DS_Store -delete; find "$CLAUDE_DIR/$rel" -depth -type d -empty -exec rmdir {} \; ; } 2>/dev/null || true
+  folder_out "$rel" "$files"
   [ -n "$files" ] && moved+=("$rel (renamed to skills/$new)")
 done
 
@@ -358,12 +377,26 @@ for t in $TOOLS; do
   install_group "tools/$t" "$SRC/tools/$t" "tools/$t"
 done
 
-# 4b. a file an older version installed and this one no longer ships: moved out when it is one we shipped, kept and named when you edited it
+# 4b. a file or a whole skill folder an older version installed and this one no longer ships: moved out when it is what we shipped,
+# kept and named when you edited it. in a folder, one file you edited or added keeps all of it. a folder with nothing of ours in it is left alone
 for rel in $RETIRED; do
-  [ -f "$CLAUDE_DIR/$rel" ] || continue
+  [ -e "$CLAUDE_DIR/$rel" ] || continue
+  if [ -d "$CLAUDE_DIR/$rel" ]; then
+    files="$(folder_files "$rel")"
+    folder_shipped "$rel" "$files" || continue
+  fi
   if linked "$rel"; then skipped+=("$rel: retired, a link to your own copy, left alone"); continue; fi
-  h="$(sha "$CLAUDE_DIR/$rel")"
-  if [ "$h" = "$(recorded "$rel")" ] || known "$h"; then moved+=("$rel (retired)")
+  if [ -d "$CLAUDE_DIR/$rel" ]; then
+    edited="$(folder_edits "$rel" "$files")"
+    if [ -n "$edited" ] && ! { [ $FORCE -eq 1 ] || { [ $YES -eq 0 ] && ask "$rel is no longer shipped and has your edits (${edited# }). move it to workflow-backups/?"; }; }; then
+      skipped+=("$rel: retired, no longer shipped, but you edited${edited}. kept yours, the whole folder. --force moves it to workflow-backups/"); continue
+    fi
+    folder_out "$rel" "$files"
+    [ -n "$files" ] && moved+=("$rel (retired${edited:+, your edits})")
+    continue
+  fi
+  h="$(sha "$CLAUDE_DIR/$rel" 2>/dev/null || true)"
+  if ours "$rel" "$h"; then moved+=("$rel (retired)")
   elif [ $FORCE -eq 1 ] || { [ $YES -eq 0 ] && ask "$rel is no longer shipped and has your edits. move it to workflow-backups/?"; }; then moved+=("$rel (retired, your edits)")
   else skipped+=("$rel: retired, no longer shipped, but you edited it. kept yours. --force moves it to workflow-backups/"); continue; fi
   backup "$rel"

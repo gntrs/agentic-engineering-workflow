@@ -47,7 +47,7 @@ finish line: <the numbers that mean done>
 plan: <the build lane's ten lines, or the path to the plan, when there is one>
 goal: <the ready /goal line, build and deep>
 done: <the steps done>
-next: <the one next step>
+next: <the one next step, and every review finding still open>
 
 ## the user, now
 - [ ] set `EXPORT_BUCKET` in the production env

@@ -9,7 +9,7 @@ a screen the user says yes to on the first look, not the fourth. nothing is inve
 
 - **less.** every element carries information or it goes.
 - **alive, never gated.** motion is ambient or answers the pointer.
-- **one of each.** one accent, radius, face, spring, ease.
+- **one of each.** one accent, radius (the outer one, [inner corners follow from it](references/components.md#cards-radius-inset)), face, spring, ease.
 - **phone first.** people review on phones: the phone layout is the real one.
 - **their words stay theirs,** per `write`.
 
@@ -17,7 +17,7 @@ a screen the user says yes to on the first look, not the fourth. nothing is inve
 
 - **`brand.md` exists:** read it, never rewrite it. `confirmed`: build to it. `draft` or `default, not chosen`: show the owner once and go on.
 - **no `brand.md`:** the brand is in code, a doc or live site, or nowhere (five questions and three live looks; "just go" skips the questions, never the looks): [references/brand.md](references/brand.md#finding-the-brand), and [references/audit.md](references/audit.md) when screens disagree.
-- **one color and nothing else:** `palette` proposes three more for the user to pick from.
+- **one color and nothing else:** `palette` works out the ui colors, light and dark, for the user to pick from.
 - **the kit:** reuse `## components` first. a new element needs the owner's yes and a real product's version. every new screen draws empty, loading (a form: the action in flight), error, full.
 - **who wins:** the user's fresh word, `brand.md`, the taste file, the defaults here. contrast, target size, the 12 px floor and the sweep never give. live css beats a doc when they disagree: say which and ask.
 - **gaps, drift, allow:** never invent a value silently, never quiet the check to get green: [references/brand.md](references/brand.md#gaps-drift-and-allow) at the first one.
@@ -65,7 +65,7 @@ too much ui is the most common "no". before anything is shown:
 - **one name per control:** label, placeholder and hint never say the same thing ("judge" over "pick a judge" over "pick a judge to score"). keep the one inside it; the label stays for screen readers.
 - **color in balance.** no brand color: white, black, hairlines, known controls, and color in small whole pieces that mean something (a swatch per team, the chosen state), text color checked. the misses: one small orange or purple on cream to look designed, or every surface filled. loud only on request.
 - **one treatment per kind of thing:** ranks, tags, statuses in one style, emphasis by weight. a colored badge for 1, black for 2 and 3, `#4` after is three styles.
-- **a focus ring is for the keyboard:** `:focus-visible` on buttons and links, inside the control. a field shows focus by its own border; a ring on a border reads as a blob.
+- **a focus ring is for the keyboard:** `:focus-visible` on buttons and links. a field shows focus by its own border; a ring on a border reads as a blob.
 - **two to five fixed choices are one segmented control:** one box, cells side by side, the chosen one filled. never a dropdown (it hides them, its menu never lines up), never tab buttons on a phone.
 - **true data only:** no invented rows, kinds, metrics or numbers. a row links once its screen exists, plain text until then. sample data with no backend sits in one file marked sample. a viewer sees only what they may.
 - ask "what can still go?", and cut it.
@@ -82,7 +82,7 @@ a brand or the taste file overrides any of them, except one: no character, logo 
 - **no emoji in headings or buttons.**
 - **no font picked blind:** faces go on the real screen and the user picks. serif is OPEN.
 
-before the first token: [tokens.md](references/tokens.md). anything that moves: [motion.md](references/motion.md). hit boxes, cards, buttons, data rows: [components.md](references/components.md). renders, icons, images leaving the page: [assets.md](references/assets.md). copy: `write` and the brand's `## voice`, yours short and flagged.
+before the first token: [tokens.md](references/tokens.md). anything that moves: [motion.md](references/motion.md). small motion, offered by name and added only on a yes: [micro.md](references/micro.md). hit boxes, cards, buttons, data rows: [components.md](references/components.md). renders, icons, images leaving the page: [assets.md](references/assets.md). copy: `write` and the brand's `## voice`, yours short and flagged.
 
 ## 7. phone first and the size sweep
 

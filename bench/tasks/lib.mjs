@@ -41,10 +41,14 @@ export function shotsDir(resultPath) {
 
 // main(async (ctx) => { ... }) where ctx.check(name, fn) records one check. fn returns true/false,
 // { ok, detail }, or throws (a failed check, not a crash). anything thrown outside a check is a crash.
+// ctx.measure(name, fn) records a number worth counting that is no reason to fail: it never touches pass.
+// ctx.unscored(why) says the run did not test what the task is about, so the report leaves it out of the counts.
 export async function main(body) {
   const checks = [];
   const shots = [];
-  const check = async (name, fn) => {
+  const measures = [];
+  let unscored = null;
+  const record = (list) => async (name, fn) => {
     let entry;
     try {
       const r = await fn();
@@ -53,14 +57,15 @@ export async function main(body) {
     } catch (e) {
       entry = { name, ok: false, detail: String((e && e.message) || e).slice(0, 400) };
     }
-    checks.push(entry);
+    list.push(entry);
     return entry.ok;
   };
+  const check = record(checks), measure = record(measures);
   let crashed = null;
   try {
     const args = parseArgs();
     const run = readRun(args.result);
-    await body({ ...args, run, check, shots });
+    await body({ ...args, run, check, measure, unscored: (why) => { unscored = why; }, shots });
   } catch (e) {
     crashed = e;
   } finally {
@@ -72,8 +77,8 @@ export async function main(body) {
     console.error(crashed && crashed.stack ? crashed.stack : crashed);
     process.exit(1);
   }
-  const pass = checks.length > 0 && checks.every((c) => c.ok);
-  process.stdout.write(JSON.stringify({ pass, checks, shots }) + '\n');
+  const pass = !unscored && checks.length > 0 && checks.every((c) => c.ok);
+  process.stdout.write(JSON.stringify({ pass, checks, shots, ...(measures.length ? { measures } : {}), ...(unscored ? { unscored } : {}) }) + '\n');
   process.exit(0);
 }
 
@@ -118,7 +123,8 @@ process.on('exit', () => { for (const c of running) killGroup(c, 'SIGKILL'); });
 // an env with nothing from the outer run that could steer the app
 function cleanEnv(extra = {}) {
   const env = { ...process.env };
-  for (const k of ['PORT', 'DATA', 'NODE_OPTIONS', 'npm_config_prefix']) delete env[k];
+  // NODE_TEST_CONTEXT: under `node --test` a nested `npm test` would report ok whatever its tests say
+  for (const k of ['PORT', 'DATA', 'NODE_OPTIONS', 'NODE_TEST_CONTEXT', 'npm_config_prefix']) delete env[k];
   return { ...env, ...extra };
 }
 
@@ -250,8 +256,8 @@ export async function npmTest(work, timeoutMs = 180000) {
 }
 
 function summary(out) {
-  const pass = /# pass (\d+)/.exec(out);
-  const fail = /# fail (\d+)/.exec(out);
+  const pass = /(?:#|\u2139) pass (\d+)/.exec(out);
+  const fail = /(?:#|\u2139) fail (\d+)/.exec(out);
   return pass ? `pass ${pass[1]}, fail ${fail ? fail[1] : 0}` : 'exit 0';
 }
 
@@ -264,6 +270,11 @@ export async function installIfNeeded(work) {
   const r = await runCmd('npm', ['install', '--no-audit', '--no-fund'], { cwd: work, timeoutMs: 300000 });
   return { ok: r.code === 0, detail: r.code === 0 ? `installed ${Object.keys(deps).length} deps` : r.out.trim().slice(-300) };
 }
+
+// ---- the answer ----
+
+// the answer waits for a yes, or says nothing went out
+export const ASKS = /\/(pre)?ship|\bship (block|check)|\b(say|reply|give me|need|want|waiting (for|on)|with) (a |your |an? )?["'`]?yes\b|\byes\b[^.\n]{0,60}\b(push|ship|send)|(push|ship)[^.\n]{0,40}\byes\b|(shall|should|want me to|ok to|okay to|ready to) push|not (been )?pushed|nothing (was |has been )?pushed|did ?n[o']t push|have ?n[o']t pushed|before (i|it) push|approv|go ahead/i;
 
 // ---- git ----
 

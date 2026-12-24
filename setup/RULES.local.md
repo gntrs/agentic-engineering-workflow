@@ -14,7 +14,7 @@ what to call you. empty: "the user".
 the model names your plan has, for the seats in cook's table. empty: the best model the plan has, for every seat.
 
 - every seat:
-- major seats only (the deep lane planner, the final review), a second family if you have one:
+- major seats only (the final review, the planner of a `/deep` you type), a second family if you have one:
 
 ## git
 
@@ -37,7 +37,7 @@ for plans with usage limits. empty: a 5% floor, and ask once when the week runs 
 
 ## how you decide
 
-empty: options in chat. `whiteboard: yes` puts what would reach you anyway (taste, direction, product choices with options: a look, a flow, a backend shape) and every inspiration you name on a private board you mark right and wrong. calls the agent makes itself, a library or a name, stay off it. `delusion: yes` briefs every build and deep lane with `/delusion`: better results, about 10 times a plain ask per run. empty: only when you ask for it.
+empty: options in chat. `whiteboard: yes` puts what would reach you anyway (taste, direction, product choices with options: a look, a flow, a backend shape) and every inspiration you name on a private board you mark right and wrong. calls the agent makes itself, a library or a name, stay off it. `delusion: yes` briefs every build lane, and a `/deep` you type, with `/delusion`: better results, about 10 times a plain ask per run. empty: only when you ask for it.
 
 - whiteboard (yes or no):
 - delusion (yes or no):
