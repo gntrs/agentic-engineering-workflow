@@ -22,7 +22,7 @@ param([switch]$Yes, [switch]$Force, [switch]$DryRun, [switch]$Status, [switch]$U
       [switch]$WithPstack, [switch]$WithBrain, [switch]$WithPermissions, [switch]$WithHooks, [switch]$WithShadowCheck, [switch]$Gitignore)
 $ErrorActionPreference = 'Stop'
 
-$RepoUrl = if ($env:WORKFLOW_REPO) { $env:WORKFLOW_REPO } else { 'https://github.com/gntrs/workflow.git' }
+$RepoUrl = if ($env:WORKFLOW_REPO) { $env:WORKFLOW_REPO } else { 'https://github.com/gntrs/agentic-engineering-workflow.git' }
 # WORKFLOW_HOME is for the tests: it stands in for the home folder
 $Root = if ($env:WORKFLOW_HOME) { $env:WORKFLOW_HOME } else { $HOME }
 $Src = $PSScriptRoot

@@ -20,7 +20,7 @@
 # it never deletes (old copies are moved to workflow-backups/), never touches git history, never pushes.
 set -euo pipefail
 
-REPO_URL="${WORKFLOW_REPO:-https://github.com/gntrs/workflow.git}"
+REPO_URL="${WORKFLOW_REPO:-https://github.com/gntrs/agentic-engineering-workflow.git}"
 YES=0 FORCE=0 DRY=0 MODE=install PSTACK=ask BRAIN=ask GITIGNORE=ask PERMS=ask HOOKS=ask SHADOW=ask
 for a in "$@"; do
   case "$a" in

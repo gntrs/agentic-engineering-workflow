@@ -1,4 +1,4 @@
-<!-- agents: to set this up for someone, run `git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow` and follow SETUP.md in it. -->
+<!-- agents: to set this up for someone, run `git clone --depth 1 https://github.com/gntrs/agentic-engineering-workflow.git ~/.claude/workflow` and follow SETUP.md in it. -->
 <p>
 <picture>
   <source media="(max-width: 600px)" srcset="assets/hero-phone.svg">
@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gntrs/workflow/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/gntrs/workflow?style=flat-square&label=release&labelColor=16123d&color=2a1fd0"></a>
+  <a href="https://github.com/gntrs/agentic-engineering-workflow/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/gntrs/agentic-engineering-workflow?style=flat-square&label=release&labelColor=16123d&color=2a1fd0"></a>
   <a href="LICENSE"><img alt="mit license" src="https://img.shields.io/badge/license-mit-2a1fd0?style=flat-square&labelColor=16123d"></a>
   <a href="#install"><img alt="runs on mac, linux and windows" src="https://img.shields.io/badge/runs_on-mac,_linux,_windows-2a1fd0?style=flat-square&labelColor=16123d"></a>
 </p>
@@ -16,9 +16,9 @@
   <a href="#install">install</a>&emsp;<a href="#how-it-works">how it works</a>&emsp;<a href="#commands">commands</a>&emsp;<a href="docs/guide.md">guide</a>&emsp;<a href="CHANGELOG.md">changelog</a>
 </p>
 
-# workflow: claude code skills that wait for your yes
+# agentic engineering workflow for claude code
 
-coding agents say "done" when it isn't, and push when you didn't ask. this is a set of claude code skills and one rules file against both. you type `/cook` and the task. it picks how much work the job needs, builds it, runs it, and shows you everything before any of it leaves your machine. anything bigger than a small edit also gets read by a fresh agent before you see it.
+coding agents say "done" when it isn't, and push when you didn't ask. this is an agentic engineering workflow built to catch both: a set of claude code skills and one rules file. you type `/cook` and the task. it picks how much work the job needs, builds it, runs it, and shows you everything before any of it leaves your machine. anything bigger than a small edit also gets read by a fresh agent before you see it.
 
 made for claude code. the skills are plain markdown: an agent without slash commands can read [skills/cook/SKILL.md](skills/cook/SKILL.md) and follow it.
 
@@ -36,7 +36,7 @@ made for claude code. the skills are plain markdown: an agent without slash comm
 paste this into your agent. it looks at your machine, asks once and sets itself up:
 
 ```
-set up https://github.com/gntrs/workflow
+set up https://github.com/gntrs/agentic-engineering-workflow
 ```
 
 or run the installer yourself.
@@ -44,13 +44,13 @@ or run the installer yourself.
 **mac and linux**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/gntrs/workflow/main/install.sh | bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/gntrs/agentic-engineering-workflow/main/install.sh | bash -s -- --yes
 ```
 
 **windows**
 
 ```powershell
-git clone --depth 1 https://github.com/gntrs/workflow $HOME\.claude\workflow
+git clone --depth 1 https://github.com/gntrs/agentic-engineering-workflow $HOME\.claude\workflow
 powershell -ExecutionPolicy Bypass -File $HOME\.claude\workflow\install.ps1 -Yes
 ```
 
@@ -131,6 +131,10 @@ the workflow also keeps a taste file. every "too busy" or "love this" is saved w
 - [bench](bench/README.md): how the push numbers were made, and how to run them yourself. the speed ones: [source](skills/delusion/references/source.md)
 
 ## questions
+
+### what is an agentic engineering workflow?
+
+agentic engineering is building software by directing agents and checking what they make. vibe coding is letting the agent write it and not looking too closely, fine for a throwaway demo. the workflow is the steps around that: a plan and a fresh review on anything bigger than a small edit, a real run of the app, and a stop before anything goes public. here it is one command, `/cook`.
 
 ### how do i stop claude code from pushing without asking?
 

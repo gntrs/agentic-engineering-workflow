@@ -11,7 +11,7 @@ read [SETUP.md](SETUP.md) and follow it. it looks at the machine, asks once, ins
 clone it first, then read SETUP.md:
 
 ```
-git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow
+git clone --depth 1 https://github.com/gntrs/agentic-engineering-workflow.git ~/.claude/workflow
 ```
 
 ## you are working on this repo itself
