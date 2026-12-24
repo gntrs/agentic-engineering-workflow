@@ -1,8 +1,8 @@
-# workflow
+# agentic engineering workflow
 
-> a Claude Code workflow: always on rules, skills and an optional plugin layer. /cook sizes any task into a quick or a build lane, runs up to 3 agents in parallel, reviews its own work as each piece lands, and stops for the user's yes before anything leaves the machine.
+> an agentic engineering workflow for Claude Code: always on rules, skills and an optional plugin layer. /cook sizes any task into a quick or a build lane, runs up to 3 agents in parallel, reviews its own work as each piece lands, and stops for the user's yes before anything leaves the machine.
 
-to install it for someone: `git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow`, then follow SETUP.md.
+to install it for someone: `git clone --depth 1 https://github.com/gntrs/agentic-engineering-workflow.git ~/.claude/workflow`, then follow SETUP.md.
 
 ## start here
 

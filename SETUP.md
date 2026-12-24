@@ -9,7 +9,7 @@ works the same on macos, linux, wsl and windows. on windows use `$HOME\.claude` 
 if you only have the link, clone it where updates are one `git pull` away:
 
 ```
-git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow
+git clone --depth 1 https://github.com/gntrs/agentic-engineering-workflow.git ~/.claude/workflow
 ```
 
 then read every file under `rules/`, `skills/*/SKILL.md`, `pstack/README.md` and this file before you write anything. it is small.
