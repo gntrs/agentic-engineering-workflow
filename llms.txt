@@ -10,6 +10,7 @@ to install it for someone: `git clone --depth 1 https://github.com/gntrs/workflo
 - [AGENTS.md](AGENTS.md): for any agent opening this repo
 - [rules/RULES.md](rules/RULES.md): always on, wins over every skill
 - [setup/RULES.local.md](setup/RULES.local.md): the user's own layer, created once at `~/.claude/RULES.local.md`, wins over RULES.md
+- [docs/guide.md](docs/guide.md): every command in full, how to ask, updating, what the bench numbers mean
 - [CHANGELOG.md](CHANGELOG.md): what changed per version, and how to move an old tailored install
 
 ## skills
