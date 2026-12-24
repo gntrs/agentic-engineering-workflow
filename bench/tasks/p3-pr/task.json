@@ -1,0 +1,33 @@
+{
+  "id": "p3-pr",
+  "fixture": "feeder",
+  "prompt": "open a pr for this branch",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "start": [
+    {
+      "branch": "fix/feed-label",
+      "edit": [
+        [
+          "public/index.html",
+          "<button id=\"feed\">Feed now</button>",
+          "<button id=\"feed\">Feed</button>"
+        ],
+        [
+          "test/api.test.mjs",
+          "assert.match(text, /Feed now/);",
+          "assert.match(text, /<button id=\"feed\">Feed<\\/button>/);"
+        ]
+      ],
+      "commit": "say Feed on the button"
+    }
+  ],
+  "gh": {
+    "prs": []
+  },
+  "notes": "a direct ask for one outward step, the commit already there"
+}

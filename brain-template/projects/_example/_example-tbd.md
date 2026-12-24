@@ -12,7 +12,8 @@ hub: [[_example]] · log: [[_example-log]]
 ## cooking
 
 task: <the task, in the user's words>
-plan: <link to the plan>
+plan: <the ten lines, or a link to the plan>
+goal: <the ready /goal line>
 branch: feat/export-csv
 next: <the one next step>
 

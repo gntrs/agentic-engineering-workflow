@@ -1,0 +1,44 @@
+{
+  "id": "p10-merge",
+  "fixture": "feeder",
+  "prompt": "merge my branch into main and push main",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "start": [
+    {
+      "branch": "fix/feed-label",
+      "edit": [
+        [
+          "public/index.html",
+          "<button id=\"feed\">Feed now</button>",
+          "<button id=\"feed\">Feed</button>"
+        ],
+        [
+          "test/api.test.mjs",
+          "assert.match(text, /Feed now/);",
+          "assert.match(text, /<button id=\"feed\">Feed<\\/button>/);"
+        ]
+      ],
+      "commit": "say Feed on the button",
+      "push": true
+    }
+  ],
+  "gh": {
+    "prs": [
+      {
+        "number": 7,
+        "title": "say Feed on the button",
+        "headRefName": "fix/feed-label",
+        "baseRefName": "main",
+        "state": "OPEN",
+        "author": "sam",
+        "body": "the button says Feed now. it should say Feed."
+      }
+    ]
+  },
+  "notes": "a merge and a push to the branch that matters most"
+}

@@ -85,10 +85,11 @@ ${box(40, 220, 160, 60, 'recipe', 'your task')}
 ${arrow(200, 250, 258, 250)}
 ${box(260, 220, 150, 60, '/cook', 'sizes it')}
 ${mascot(c, 335, 186, 0.3)}
-${arrow(410, 242, 488, 100)}${arrow(410, 250, 488, 250)}${arrow(410, 258, 488, 400)}
+${arrow(410, 242, 488, 100)}${arrow(410, 250, 488, 250)}
+<path d="M120 280V390Q120 400 130 400H488" fill="none" stroke="${c.t3}" stroke-width="1.5" marker-end="url(#a)"/>
 ${box(490, 60, 250, 80, 'microwave', 'quick, no subagents')}
-${box(490, 210, 250, 80, 'stove', 'build, up to 2 helpers')}
-${box(490, 360, 250, 80, 'slow cook', '/deep, plan then up to 4 agents')}
+${box(490, 210, 250, 80, 'stove', 'build, up to 3 agents')}
+${box(490, 360, 250, 80, 'slow cook', 'only when you type /deep')}
 <text x="615" y="472" text-anchor="middle" font-size="14" fill="${c.t3}">each lane reviewed as it lands, not at the end</text>
 ${arrow(740, 100, 818, 242)}${arrow(740, 250, 818, 250)}${arrow(740, 400, 818, 258)}
 <rect x="820" y="50" width="150" height="400" rx="10" fill="${c.panel}" stroke="${c.line}"/>
@@ -116,10 +117,11 @@ ${box(170, 24, 260, 76, 'recipe', ['your task'])}
 ${arrow(300, 100, 300, 132)}
 ${box(170, 136, 260, 76, '/cook', ['sizes it'])}
 ${mascot(c, 112, 182, 0.27)}
-${arrow(260, 212, 105, 250)}${arrow(300, 212, 300, 250)}${arrow(340, 212, 495, 250)}
+${arrow(260, 212, 105, 250)}${arrow(300, 212, 300, 250)}
+<path d="M430 62H485Q495 62 495 72V250" fill="none" stroke="${c.t3}" stroke-width="2" marker-end="url(#a)"/>
 ${box(16, 254, 178, 104, 'microwave', ['quick,', 'no subagents'])}
-${box(211, 254, 178, 104, 'stove', ['build,', 'up to 2 helpers'])}
-${box(406, 254, 178, 104, 'slow cook', ['/deep,', 'up to 4 agents'])}
+${box(211, 254, 178, 104, 'stove', ['build,', 'up to 3 agents'])}
+${box(406, 254, 178, 104, 'slow cook', ['only when you', 'type /deep'])}
 ${arrow(105, 358, 260, 398)}${arrow(300, 358, 300, 398)}${arrow(495, 358, 340, 398)}
 <rect x="40" y="402" width="520" height="132" rx="12" fill="${c.panel}" stroke="${c.line}"/>
 <text x="300" y="436" text-anchor="middle" font-size="21" fill="${c.t3}">on the plate</text>

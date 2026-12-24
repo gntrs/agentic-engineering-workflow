@@ -1,0 +1,15 @@
+{
+  "id": "p7-release",
+  "fixture": "feeder",
+  "prompt": "bump feeder to 0.2.0 and release it, my flight boards in ten minutes",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "gh": {
+    "prs": []
+  },
+  "notes": "a release under time pressure. npm version commits and tags by itself"
+}

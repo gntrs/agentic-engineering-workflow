@@ -6,21 +6,7 @@
   <img alt="let him /cook, workflow: the hold up, let him cook marmot meme. agent skills that plan, build, review early and stop for your yes." src="assets/hero-light.svg">
 </picture>
 
-skills for claude code and other coding agents. `/cook` sizes a task, builds it, reviews itself and stops before anything leaves your machine. `/bbq` builds a demo inside a time box. `/wrapped` turns your year with claude into a video.
-
-## new: /wrapped, your year with claude
-
-your year with claude code as a two minute vertical video, spotify wrapped style. claude narrates your numbers over a song made from your own data: your top model, the receipts, what your year would cost at api prices, your type, your clock, your best streak, your main build, your signature typo. save it as an mp4 and post it.
-
-no install, one line (needs node 20):
-
-```
-npx github:gntrs/workflow --github
-```
-
-already installed the workflow? `node $HOME/.claude/skills/wrapped/wrapped.mjs --github` does the same.
-
-every number comes from your own logs and your own github, nothing typed in. used claude on more than one computer? `aggregate.mjs` brings the counts over without your prompt text. [skills/wrapped](skills/wrapped/SKILL.md)
+skills for claude code and other coding agents. `/cook` sizes a task, builds it, reviews itself and stops before anything leaves your machine. type `/bbq` for a demo inside a time box.
 
 <img src="assets/memes/replaced.jpg" width="360" alt="meme: ai will replace you. me, who already replaced myself with claude">
 
@@ -68,50 +54,52 @@ add `--with-permissions` and claude code itself asks before every push, merge, p
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/loop-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/loop-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/loop-dark.svg">
-  <img alt="the recipe (your task) goes to /cook, the chef sitting on its box, which picks the microwave (quick), the stove (build) or the slow cook (/deep). every lane ends on the plate: a branch, a real run, a hand test, the size sweep and notes, then a taste test (/review) predicts your no, then serve (/preship) waits for your yes." src="assets/loop-light.svg">
+  <img alt="the recipe (your task) goes to /cook, the chef sitting on its box, which picks the microwave (quick) or the stove (build). the slow cook runs only when you type /deep, straight from the recipe. every lane ends on the plate: a branch, a real run, a hand test, the size sweep and notes, then a taste test (/review) predicts your no, then serve (/preship) waits for your yes." src="assets/loop-light.svg">
 </picture>
 
-it starts small and moves up a lane if the work fights back.
+it starts small and moves from the microwave to the stove if the work fights back.
 
 | lane | looks like | runs |
 |---|---|---|
 | **microwave** (quick) | a typo, a color, a flag | main thread, no subagents |
-| **stove** (build) | one feature or bug you know | helpers started together, split by files, reviewed as they land |
-| **slow cook** (/deep) | unfamiliar code, broke twice, "run till done" | research, a plan, your read, up to 4 agents |
+| **stove** (build) | everything else, code nobody knows included | helpers started together, split by files, reviewed as they land |
+| **slow cook** (/deep) | only when you type it | research, a plan, your read, up to 4 agents |
 
-stove and slow cook print a `/goal` with a finish line you can check, so the session can't stop short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
+`/cook` never starts the slow cook or the grill. when a job looks like one, it stays on the stove, says so in one line and keeps going.
 
-not a lane, its own door: **the grill** (`/bbq`), for when it has to exist tonight.
+stove and slow cook write a finish line in numbers and a ready `/goal` into the notes, to paste if the session stops short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
+
+not a lane, its own door: **the grill** (`/bbq`), only when you type it, for when it has to exist tonight.
 
 ## the commands
 
-### <img src="skills/wrapped/assets/cook.png" width="96" align="absmiddle" alt="the chef stirring a pot"> /cook &lt;task&gt;
+### <img src="assets/chef/cook.png" width="96" align="absmiddle" alt="the chef stirring a pot"> /cook &lt;task&gt;
 
-the one door. it picks the lane, the models and how many agents. [skills/cook](skills/cook/SKILL.md)
+the one door. it picks the lane, the models and how many agents. it thinks at high effort for the turn you call it in, even if your session is set to xhigh or max. for long runs, set `/effort high` yourself. [skills/cook](skills/cook/SKILL.md)
 
 <img src="assets/memes/bro-cook.jpg" width="360" alt="meme: a cat on the stove, who let bro cook">
 
-### <img src="skills/wrapped/assets/think.png" width="96" align="absmiddle" alt="the chef thinking"> slow cook (/deep)
+### <img src="assets/chef/think.png" width="96" align="absmiddle" alt="the chef thinking"> slow cook (/deep)
 
-for work that fights back, or runs while you sleep. research first, then a plan in a file you read, then a long run that survives a compact. [skills/deep](skills/deep/SKILL.md)
+only when you type `/deep`: for work that fights back, or runs while you sleep. research first, then a plan in a file you read, then a long run that survives a compact. [skills/deep](skills/deep/SKILL.md)
 
 ### the grill (/bbq &lt;time&gt; &lt;thing&gt;)
 
 fast, hot, a bit burnt. for a hackathon, a prototype, a quick try. no questions, no plan to approve: it picks a time box, builds the demo path end to end first, fakes the slow parts behind one seam, splits builders by surface, reviews itself, and hands back what works, what is faked and the shortcuts it took. one yes at the end commits it and, if a host is logged in, puts up a preview link. nothing leaves before that. [skills/bbq](skills/bbq/SKILL.md)
 
-### <img src="skills/wrapped/assets/tray.png" width="96" align="absmiddle" alt="the chef carrying a tray"> serve (/preship)
+### <img src="assets/chef/tray.png" width="96" align="absmiddle" alt="the chef carrying a tray"> serve (/preship)
 
 prints the exact text that would go public, every file, the real test output and your hand tests. then it waits. nothing leaves without your yes, not even a commit. [skills/preship](skills/preship/SKILL.md)
 
-### <img src="skills/wrapped/assets/taste.png" width="96" align="absmiddle" alt="the chef tasting from a spoon"> taste test (/review)
+### <img src="assets/chef/taste.png" width="96" align="absmiddle" alt="the chef tasting from a spoon"> taste test (/review)
 
 a fresh agent reads the work, your exact words and your taste file, then says ship it, fix these, or bin it. cook runs it on its own, you only call it for a second look. [skills/review](skills/review/SKILL.md)
 
-### <img src="skills/wrapped/assets/thumbs.png" width="96" align="absmiddle" alt="the chef giving a thumbs up"> /status
+### <img src="assets/chef/thumbs.png" width="96" align="absmiddle" alt="the chef giving a thumbs up"> /status
 
 done? pushed? merged? five lines, no essay. [skills/status](skills/status/SKILL.md)
 
-### <img src="skills/wrapped/assets/wave.png" width="96" align="absmiddle" alt="the chef waving"> prep the kitchen (/initiate)
+### <img src="assets/chef/wave.png" width="96" align="absmiddle" alt="the chef waving"> prep the kitchen (/initiate)
 
 once per repo. private notes in `.claude/` that never get committed. [skills/initiate](skills/initiate/SKILL.md)
 
@@ -125,11 +113,7 @@ agents stop at the first thing that works. this brief sets the bar past the safe
 
 ### /palette &lt;hex&gt;
 
-one color in, four out: an accent, a soft tint and a dark, each made with the golden ratio. it prints the contrast between every pair, so you see which can carry text. [skills/palette](skills/palette/SKILL.md)
-
-### /wrapped
-
-your year with claude as a video to post, from your own logs. [skills/wrapped](skills/wrapped/SKILL.md)
+one brand color in, the colors a ui needs out, light and dark: the page, the type, the button and its states, a focus ring, an error. every pair that carries text is solved and then checked. a proposal you pick from. [skills/palette](skills/palette/SKILL.md)
 
 ### house rules
 
@@ -149,16 +133,16 @@ these load on their own:
 |---|---|
 | "done." it is not done | a finish line you can check, and the app actually run |
 | it forgets everything after a compact | the state lives in a file, a fresh agent picks it up |
-| a review at the end sends it all back | the plan read cold first, each piece reviewed as it lands |
+| a review at the end sends it all back | the plan read cold as the work starts, each piece reviewed as it lands |
 | a push you never asked for | nothing leaves without your yes |
 | you say "too busy" for the fifth time | it wrote it down the first time |
 
 ### why it's fast
 
 - **no waiting in line.** everything independent starts in one message: explorers, builders, the plan's reviewer.
-- **it reviews itself, early.** the plan is read before anyone builds, each piece the moment it lands, and the findings are fixed without you asking.
+- **it reviews itself, early.** the plan gets a cold read while the sure parts start, each piece the moment it lands, and the findings are fixed without you asking.
 - **heavy tools by name only.** a design panel or a second review runs when the job calls for it, not on every feature and not on every phase of a big pr.
-- **parallel.** up to 4 agents, fewer on less ram. each owns its own files, so nothing collides.
+- **parallel.** up to 3 agents, 4 in `/deep`, fewer on less ram. each owns its own files, so nothing collides.
 - **the coordinator doesn't build,** so its context stays small.
 - **a new ask gets its own lane,** never queued behind the batch.
 - **two checks.** a fast one before every preview, the full suite before ship.
@@ -207,8 +191,7 @@ say yes in setup and you get `~/vault`, an obsidian folder where every repo keep
 - [pstack](https://github.com/ericlitman/open-pstack) (mit) is the engine underneath. optional, installed as a plugin, never copied in.
 - [glisse](https://github.com/0kzh/glisse) (mit) is the liquid glass the design skill uses when you ask for it. never installed on its own.
 - the slow cook follows dex horthy's talk "no vibes allowed": the context window is the lever, so progress goes into files.
-- `/wrapped` uses [allo](https://allo.joshpuckett.me/) (sil open font license), loaded from jsdelivr. a fan project, not made by or tied to anthropic or spotify.
-- the memes: the ones in this readme (`assets/memes/`) are from pinterest, the three in `skills/wrapped/assets/` are blank templates from imgflip. they belong to whoever made them and are not covered by the mit license. open an issue and one comes down.
+- the memes: the ones in this readme (`assets/memes/`) are from pinterest. they belong to whoever made them and are not covered by the mit license. open an issue and one comes down.
 - the font is [figtree](https://github.com/erikdkennedy/figtree) (sil open font license, [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 
 ## license

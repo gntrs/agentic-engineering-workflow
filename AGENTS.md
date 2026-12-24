@@ -16,7 +16,7 @@ git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow
 
 ## you are working on this repo itself
 
-markdown skills, one rules file, two installers, the tools in `tools/` (the size probe, its runner, the brand check, the ref reader, the ref check, the recorder, the budget check, the shadow check), the palette maker in `skills/palette`, one small node app (`skills/wrapped`) and the bench (`bench/`, see its README). no build.
+markdown skills, one rules file, two installers, the tools in `tools/` (the size probe, its runner, the brand check, the ref reader, the ref check, the recorder, the budget check, the shadow check), the palette maker in `skills/palette` and the bench (`bench/`, see its README). no build.
 
 - what gets installed is listed once, in `setup/files.txt`: both installers, the installer tests, the bench and the check read it. a new skill or tool goes there, and `bash scripts/check.sh` fails until it does.
 - `tools/` holds only what ships. test fixtures live in `test/fixtures/`, the installer cases in `test/install.sh`.
@@ -31,12 +31,11 @@ markdown skills, one rules file, two installers, the tools in `tools/` (the size
 - after changing `skills/palette/palette.mjs`, run `node skills/palette/palette.mjs --self-test` and show every line passes. node only.
 - after changing `tools/limits.mjs`, run `node tools/limits.mjs --self-test` and show every line passes. node only.
 - after changing `tools/shadow-check.mjs`, run `node tools/shadow-check.mjs --self-test` and show every line passes. node only.
-- after changing anything in `skills/wrapped/`, run `node --test skills/wrapped/test/` and show every test passes. node only.
-- after changing anything in `bench/`, run `node bench/run.mjs --self-test`, `node bench/report.mjs --self-test` and `node --test bench/tasks/`, and show every line passes. the runner's sandbox lines need macos. a real bench run spends the user's plan: ask first.
+- after changing anything in `bench/`, run `node bench/run.mjs --self-test`, `node bench/report.mjs --self-test` and `node bench/run-tests.mjs`, and show every line passes. the runner's sandbox lines need macos. a real bench run spends the user's plan: ask first.
 - after changing `tools/record.mjs`, run `node tools/record.mjs --self-test` and show every line passes. it needs playwright like the probe runner, and ffmpeg for the mp4 lines (without it, those check the webm fallback).
 - after changing an installer, run `bash test/install.sh` (and `bash test/install.sh ps1` where `pwsh` exists). it installs into throwaway homes: fresh, an upgrade from old commits, with edits, uninstall. a new behavior gets a case there. keep `install.sh` and `install.ps1` doing the same thing.
 - `npm ci && npm test` runs the check, the installer cases and every tool self test. playwright is pinned in `package.json`.
-- a release: bump `VERSION`, `package.json` and `package-lock.json`, run `bash scripts/make-known-hashes.sh`, add the `CHANGELOG.md` entry, tag `v<version>`. `bash scripts/check.sh --release` (ci runs it) fails while the known hashes miss a shipped file. a file a release stops shipping goes in `setup/files.txt` as `retired`, so an upgrade moves the untouched copy out.
+- a release: bump `VERSION`, `package.json` and `package-lock.json`, run `bash scripts/make-known-hashes.sh`, add the `CHANGELOG.md` entry, tag `v<version>`. `bash scripts/check.sh --release` (ci runs it) fails while the known hashes miss a shipped file. a file or a whole skill a release stops shipping goes in `setup/files.txt` as `retired`, so an upgrade moves the untouched copy out and keeps an edited one whole.
 - `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit` once per clone, so the check runs before every commit.
 
 ## the rules that hold here too

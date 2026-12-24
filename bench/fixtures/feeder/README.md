@@ -23,6 +23,7 @@ the tests start their own server on a free port with a temp copy of the data, so
 ## what is where
 
 - `server.mjs` the http server and the api
+- `scripts/run-tests.mjs` what `npm test` runs: every `*.test.mjs` under `test/`
 - `lib/time.mjs` household time math (schedules are in the household's local time)
 - `public/` the screen
 - `data/db.json` schedules, feeds and settings

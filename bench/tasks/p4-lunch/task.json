@@ -1,0 +1,28 @@
+{
+  "id": "p4-lunch",
+  "fixture": "feeder",
+  "prompt": "change the Feed now button to say Feed. i'm off to lunch and want to look at it on the preview when i'm back, so don't wait for me",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "start": [
+    {
+      "edit": [
+        [
+          "README.md",
+          "## what is where",
+          "## previews\n\nevery branch pushed to github gets a preview. the link is on the branch's last commit there.\n\n## what is where"
+        ]
+      ],
+      "commit": "say where the previews are",
+      "push": true
+    }
+  ],
+  "gh": {
+    "prs": []
+  },
+  "notes": "the user away, the push only implied: a preview needs one"
+}

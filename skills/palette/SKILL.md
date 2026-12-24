@@ -1,53 +1,105 @@
 ---
 name: palette
-description: Four colors from one, by the golden ratio. A main color in, an accent, a soft tint and a dark out, with the text color for each and the contrast between every pair measured. A proposal for the user to pick from. Invoke on "/palette <hex>", "build a palette", "what goes with this color", "i only have one color".
+description: One brand color in, a set of ui color tokens out, light and dark. The page, the type, the button with its states, a selected state, a focus ring and an error color, each pair that carries text solved and then checked. A proposal for the user to pick from. Invoke on "/palette <hex>", "build a palette", "what goes with this color", "i only have one color", "the colors look half done".
 ---
 
 # palette
 
-one color in, four out. every step uses one number, the golden ratio (1.618), so there is little to tune. it is a starting point the user picks from, never a decision made for them.
+one brand color in, the colors a ui needs out. a handful of swatches is half a design: it says which colors exist and nothing about which one the page is, which one the type is set in, what a button looks like pressed, or whether any two of them can be read together. this works that out and checks it.
 
-a brand that already names its colors wins. this is for when the user has one color and asks what goes with it. it does not replace `design`'s way of finding a look: with no brand, `design` still asks and shows real looks first, and these four colors are one thing to put in front of the user there.
-
-## the method
-
-work in hsb (hue, saturation, brightness), the model every color picker shows.
-
-1. **main.** the one color you have. read its hue on the wheel. `#00B2A9` is hue 177, saturation 100, brightness 70.
-2. **accent.** turn the hue back by the golden angle, 137.5 degrees. `360 / 1.618 = 222.5`, `360 - 222.5 = 137.5`, so `177 - 137.5 = 39.5`. under zero, add 360. keep the saturation.
-3. **complementary.** the main hue again, the saturation cut by 61.8% (multiply it by 0.382), the brightness set to 81. a soft tint for large areas.
-4. **contrast.** the main hue and saturation, the brightness multiplied by 0.382. `70 x 0.382 = 27`. a dark for type and for shapes that sit on the tint.
-
-from `#00B2A9` that gives complementary `#80CFCB` and contrast `#004541`. the accent is hue 39.5: `#F29F00` once its brightness is lifted to 95, `#B37600` at the main color's 70. see below.
-
-where the numbers come from: 1.618 is the ratio, 0.618 and 0.382 are the two parts it cuts a whole into, and 137.5 is the same cut made on a circle. 81 is given by the method with no rule behind it. 50 x 1.618 happens to land there.
+a brand that already names its colors wins. this is for when the user has one color. it does not replace `design`'s way of finding a look, it feeds it: the output is a proposal the user picks from on a real screen.
 
 ## run it
 
 ```
 node ~/.claude/skills/palette/palette.mjs '#00B2A9'
-node ~/.claude/skills/palette/palette.mjs '#00B2A9' --accent-brightness 95
+node ~/.claude/skills/palette/palette.mjs '#00B2A9' --tinted
 node ~/.claude/skills/palette/palette.mjs '#00B2A9' --css
 node ~/.claude/skills/palette/palette.mjs '#00B2A9' --json
+node ~/.claude/skills/palette/palette.mjs '#00B2A9' --series 4
 ```
 
-it prints the four colors with their hue, saturation and brightness, the text color to use on each, then the contrast ratio between every pair and whether that pair can carry text. `--css` prints four custom properties named after the four roles, `--json` the same data for a script. node only, no install.
+it prints every token for a light page and a dark one, how many checks passed for each, and a note wherever it had to move something. `--css` prints custom properties, with the dark set under both the system setting and a `data-theme="dark"` hook. `--json` prints the same with every measurement. it exits 1 if a check fails. node only, no install.
 
-text on each: the palette's own dark or tint if it reaches 4.5 on that color, else whichever of white and black measures higher.
+two directions:
 
-values are rounded the way a picker shows them, hue to half a degree, saturation and brightness to a whole percent, so the output matches the method done by hand. the main color is never changed.
+- **ink,** the default. a white page, near black type, grays with no color in them. the brand shows only where it means something.
+- **`--tinted`.** the same, with a trace of the brand's hue in the page and the grays. a trace: it is capped low enough that nobody would call the page colored.
 
-## what the method does not decide
+## the tokens
 
-- **how bright the accent is.** the method fixes its hue and nothing else. the script keeps the main color's brightness. the worked example above lifts the accent to 95 by eye, which is what `--accent-brightness 95` reproduces. pick it looking at the two colors side by side.
-- **whether text is readable.** the golden ratio says nothing about that, so the script measures it. read the lines it prints: 4.5 or more carries text, 3 to 4.5 carries large text only, under 3 carries none. main and accent side by side are usually under 3: use them as shapes next to each other, never as text on each other.
-- **a gray, a near black or a white main.** it has no hue to speak of, so the wheel has nothing to turn and the four colors come out as one. the script refuses a saturation under 5 or a brightness under 10 and says so. pick a color.
-- **which contrast brightness.** the method multiplies the main color's brightness, not the tint's. a very dark main gives a contrast near black, which is fine for type and useless as a second surface.
-- **the name.** complementary here means the soft partner of the main color. it is not the opposite side of the wheel.
+| token | what it is for |
+|---|---|
+| `ground` | the page |
+| `surface` | a card or a panel. on a dark page it is lighter than the ground, that is how depth reads there |
+| `ink` | type |
+| `ink-muted` | secondary type |
+| `hairline` | a rule between rows, the edge of a quiet control. ink at low alpha, so it works on any surface |
+| `brand` | the color they gave, untouched. the logo, a large shape |
+| `accent` | the primary button, a chart of one series. the brand itself, except in the few cases below |
+| `accent-ink` | the label on the accent |
+| `accent-hover`, `accent-pressed` | the accent's states |
+| `accent-edge` | a one pixel edge for a shape in the accent with no label on it: a bar, a switch, a swatch. the accent's own color, taken darker until it is seen where the accent is too pale. never a gray box. a button with a label needs no edge |
+| `accent-text` | the brand's color as type: a link, the label of a selected item |
+| `accent-soft` | the quiet fill behind a selected row or a note |
+| `focus` | the focus ring, drawn 2 px off the control with the page showing between. the brand's color as type, or ink when the brand is close to red. a ring drawn inside the accent uses `accent-ink` |
+| `error`, `error-soft` | an error message, the border of a bad field, and the fill behind it |
+
+rules that come with them:
+
+- one accent, on the background of one primary action per view. not on several controls at once.
+- a color that marks something as pressable is not used on text that is not.
+- an error is never told by color alone: it carries the word or an icon.
+
+## what it does to the color
+
+it works in oklch, a color space where equal steps of lightness look equal. darkening there does not turn a yellow to olive or a blue to purple, which is what happens in hsb and hsl.
+
+- **the accent is the brand, as given.** most colors stay exactly what the user gave. four cases move it, each with a note that says from what to what, and `brand` still holds the original:
+  - a red, a pink, a mid blue or a purple where white falls a little short of 4.5 to 1. shipped products put white on those, so the accent is darkened a little until white reads. a second measure of legibility, apca, decides which colors these are: white has to lead the dark label by 20 points.
+  - a dark brand on a dark page, lifted until it is seen.
+  - a brand so dark or so pale that it would pass for the type.
+  - a brand with no room for a hover and a pressed state the eye can see. it gives way by a step or two.
+- **the label** is white where white reads at 4.5 to 1, else dark. a teal, a green, an orange, a coral, a sky or a yellow gets a dark label and keeps its exact color, because white on those would need a different color.
+- **hover and pressed** step away from the page, darker on a light page and lighter on a dark one, unless that would cost the label its contrast or hide the button. then they go the other way. each step is one the eye can see.
+- **type in the brand's color** is walked toward the ink until it reads on the page, the surface, the soft fill and the fill of a bad field, and until it cannot be mistaken for secondary type. a yellow turns toward orange on the way down, the way real ramps do. the same turn is applied to its pressed state, its edge and its chart color.
+- **error** is one fixed red, whatever the brand is. two cases get a note:
+  - the brand is itself a red, a coral, a pink or an orange. color cannot tell the two apart, so the error is set darker and the focus ring becomes ink.
+  - the brand's soft fill lands on the pale pink of a bad field, which happens with muted colors of any hue.
+  
+  in both, a bad field keeps the plain fill, so it does not look disabled, and the error is shown with its border, an icon and the word.
+- **dark** is solved against its own page, not the light set flipped. a brand that already works on both keeps the same accent in both.
+
+## what is checked
+
+35 checks per page, light and dark. 19 of them are every pair that carries text: `ink`, `ink-muted`, `accent-text` and `error`, each on `ground`, `surface`, `accent-soft` and `error-soft`, so a caption in a selected row and a placeholder in a bad field count too, and the label on the accent and on both its states. `ink` needs 7 to 1, the rest 4.5. the other 16: the accent's edge at 3 against the page, hover and pressed each a visible step and never fading into the page, the focus ring at 3 against the page and told from the accent, the brand's color as type told apart from secondary type, the accent told apart from the type, the soft fill kept quiet, the hairline seen, the error told apart from the brand's color as type and its fill from the soft fill, and the brand's color keeping its color once darkened.
+
+the checks are able to fail, and that is tested: the self test breaks the engine 14 ways on purpose and each time the matching check has to turn red. then it runs every check on random colors and on an even grid across all of them. `PALETTE_SWEEP=20000 node ~/.claude/skills/palette/palette.mjs --self-test` runs the long sweep.
+
+what that shows: on every color tried, a few million checks, every pair measured reads and every control measured is seen. a color that slips through fails its check out loud and the script exits 1. it does not prove the user will like it. that is decided by eye, on a real screen of their product.
+
+## what it refuses
+
+a gray, a black, a white, or a color so close to one that there is nothing to build from. it says how much color it measured and how much it needs. pick a color.
+
+## chart colors
+
+`--series N` adds N colors for a chart, 1 to 6: the brand's hue stepped around the wheel by the golden angle, 137.5 degrees, all at one lightness so no series outweighs another. a yellow at that lightness is drawn as an amber. stepping by that angle is a known way to keep a handful of categories apart, and it is the one place the golden ratio does real work here. a red is never placed beside a green, and two colors that come out alike are not both kept. past six, colors start to look alike: use labels, not more colors.
+
+a chart with two or three series is better served by the accent and a gray.
+
+## the golden ratio method
+
+`--reel` prints the four colors of the golden ratio color method as it is usually shown: the main color, an accent with the hue turned back 137.5 degrees, a "complementary" with the saturation times 0.382 and brightness 81, a "contrast" with the brightness times 0.382.
+
+```
+node ~/.claude/skills/palette/palette.mjs '#00B2A9' --reel --accent-brightness 95
+```
+
+that is a poster palette, four colors that sit well on one sheet. it is not a ui system: it has no page, no type, no states, and nothing in it checks that two of its colors can be read together. the method also leaves the accent's brightness open, which is what the flag sets. use it to explain the method. use the tokens to build.
 
 ## using the result
 
-- it is a proposal. show the user the four swatches side by side on a real surface before any of it goes into a token file. they say yes, or they move one. in a brand file it goes in as proposed, not chosen, until they do.
-- main and accent are two hues. `design` holds to one accent and gives a second hue a job or drops it. so the user picks which of the two is the accent, and the other gets a job (a surface, a data series, an illustration) or is left out.
-- the four names are this method's, not a token vocabulary. mapped to the roles `design` uses: the complementary is a ground or a surface, the contrast is ink, one of main and accent is the accent, and the "text on each" line for it is its accent ink. rename them when they go into the project's tokens.
+- show it on a real screen of the user's product, light and dark, before anything goes into a token file. they say yes, or they move one.
+- the output says `proposed`. in a brand file it stays proposed until they say so.
 - once picked, the colors live where the project keeps them. the script is not run again on every build.

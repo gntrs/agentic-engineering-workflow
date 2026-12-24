@@ -11,5 +11,5 @@ part of `playbook`. the one ledger: each cost real time. what happened, then whe
 7. **a hand test named `localhost:3000`,** which another repo's dev server owned, and both steps 404ed. rule: cook's ending, [the hand test port](../../cook/references/lanes.md#the-ending).
 8. **two sessions on one repo started builders on the same branch names,** and builders landed in each other's directories. rule: cook section 4, one worktree per session.
 9. **a page cleanup replaced the user's first person intro** with a tidier sentence they hated. rule: cut chrome freely, keep their words verbatim (`write`).
-10. **a scheduled pipeline broke five days running,** and each rerun started from zero. rule: anything on a timer records the step it reached, resumes from there, and alerts before the user finds it (`/deep`'s edge case register).
+10. **a scheduled pipeline broke five days running,** and each rerun started from zero. rule: anything on a timer records the step it reached, resumes from there, and alerts before the user finds it (a row in the plan's edge case register).
 11. **a build made for another OS compiled and was never run there.** rule: playbook, test on every OS you target.

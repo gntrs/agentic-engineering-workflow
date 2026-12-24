@@ -7,6 +7,21 @@ part of `design`.
 - no appear on scroll unless the brand says so. a fade and 12px rise per element reads as template motion, and after any jump (an anchor, the back button, a fling) the page shows most of the screen at opacity 0. content that waits for a scroll is content people do not see.
 - allowed: motion tied to scroll position, eased, the resting picture always whole, scrolling back plays it back. never content hidden until a scroll, never a one shot.
 
+## when to move, when not
+
+- nothing enters from scale 0: about .95 plus opacity.
+- small ui stays under 300ms, on the page ease. in-out only for what is on screen already and travels far.
+- what the arrow keys move lands at once, and things used all day skip the hover animation.
+- one tooltip open: the next shows at once.
+- past a 2px lift, hover sits on a parent that stays put and the child moves, or the edge flickers.
+- a group that opens comes in as one.
+- a swap: the new one takes its place at once, the old one leaves out of the flow (`popLayout` when the project already has Motion).
+- a second tap mid motion on what opens, closes or toggles turns it back from where it is, never from the start. a button whose request is running ignores it.
+- a sheet that drags closes on a quick flick too, by speed, however short the way.
+- a carousel lands on a whole card (`scroll-snap-type`).
+- an answer within 400ms, or show the shape of what is coming, or that it is working.
+- `will-change` only on something seen to shake, off again after.
+
 ## scrubbed scroll, the recipe
 
 - `measure(rect, vh)` returns the css variables an element wants. the css decides what they move.
@@ -27,13 +42,14 @@ part of `design`.
 ## eases and durations
 
 - the page ease and durations are in [tokens.md](tokens.md); large (560 to 620ms) is for a layout move, never a reveal.
-- the sliding pill: `0.5s cubic-bezier(.32,.72,0,1)`.
+- the [sliding pill](components.md#segmented-control-with-a-sliding-pill) is small ui: 240ms on the page ease, at once from the arrow keys.
 
 ## ambient and pointer
 
 - on its own, only: a background drifting slowly one way (a css transform on a baked layer, stopped by reduced motion), a blink, one intro on load (text rises, a product shot settles).
 - hover and press answer the pointer, hover only on hover devices, press `scale(.97)` on pointer down.
-- loops stop off screen and in a hidden tab. transform and opacity only.
+- loops stop off screen and in a hidden tab. transform and opacity only, plus `clip-path` on one control, and `blur(4px)` on an icon fading out while another takes its place. a named recipe in micro.md may do more.
+- a named small motion (arrow relay, to sent, tab pill glide): offered, never added on your own: in only on the user's yes, or when they or `brand.md` name it, and one already in the product stays as it is. [micro.md](micro.md).
 
 ## reduced motion, flat
 

@@ -7,7 +7,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSTALLER="${1:-sh}"
-OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.1 v2.0.2 v2.0.3 v2.0.0}"
+OLD_COMMITS="${OLD_COMMITS:-76f27ac e942460 v1.3.0 v1.4.0 v2.0.1 v2.0.2 v2.0.3 v2.0.4 v2.0.0}"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 pass=0 fail=0
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
@@ -102,11 +102,17 @@ for c in $OLD_COMMITS; do
     ok "it went to workflow-backups" test -n "$(find "$h/.claude/workflow-backups" -path '*skills/ship/SKILL.md')"
     ok "and is named as renamed" grep -q 'skills/ship (renamed to skills/preship)' <<< "$out"
   fi
+  if git -C "$ROOT" cat-file -e "$c:skills/wrapped/SKILL.md" 2>/dev/null; then
+    no "the retired wrapped skill is gone, the whole folder" test -e "$h/.claude/skills/wrapped"
+    ok "every file of it went to workflow-backups" test "$(find "$h/.claude/workflow-backups" -type f -path '*skills/wrapped/*' | wc -l | tr -d ' ')" = "$(git -C "$ROOT" ls-tree -r --name-only "$c" skills/wrapped | wc -l | tr -d ' ')"
+    ok "and it is named as retired" grep -q 'skills/wrapped (retired)' <<< "$out"
+  fi
   out="$(inst "$ROOT" "$h" --yes)"
   no "a .DS_Store does not keep the folder, the next run names no move" grep -q 'renamed to skills/preship' <<< "$out"
   ok "and is quiet" grep -q "nothing, all up to date" <<< "$out"
   out="$(inst "$ROOT" "$h" --status)"
   no "--status names no old folder" grep -q '^renamed:' <<< "$out"
+  no "--status names no retired file" grep -q '^retired:' <<< "$out"
 
   echo "## upgrade from $c, with edits"
   h="$(newhome)"; old_install "$c" "$h"
@@ -221,6 +227,57 @@ h="$(newhome)"; out="$(inst "$old" "$h" --yes)"; echo mine > "$h/.claude/skills/
 out="$(inst "$new" "$h" --yes)"
 ok "a file of yours keeps its folder" grep -qx mine "$h/.claude/skills/oldskill/my-notes.md"
 no "while the retired files and their empty folder go" test -e "$h/.claude/skills/oldskill/references"
+
+echo "## the retired wrapped skill goes or stays whole"
+c=v2.0.3; h="$(newhome)"; w="$h/.claude/skills/wrapped"
+if old_install "$c" "$h"; then
+  ok "$c installs it (the test means something)" test -f "$w/wrapped.mjs"
+  out="$(inst "$ROOT" "$h" --status)"
+  ok "--status names the folder once" test "$(grep -c '^retired: *skills/wrapped is no longer shipped' <<< "$out")" = 1
+  rm "$h/.claude/workflow-manifest"; echo finder > "$w/.DS_Store"
+  out="$(inst "$ROOT" "$h" --yes)"
+  no "untouched, with no manifest: the known hashes move all of it out" test -e "$w"
+  for f in SKILL.md wrapped.mjs my-notes.md; do # only the page edited, only the script edited, only a file of yours added
+    h="$(newhome)"; w="$h/.claude/skills/wrapped"; old_install "$c" "$h"; echo "my edit" >> "$w/$f"; was="$(tree "$w")"
+    before="$(tree "$h")"; out="$(inst "$ROOT" "$h" --yes --dry-run)"
+    ok "only $f changed: dry run changes nothing" test "$before" = "$(tree "$h")"
+    out="$(inst "$ROOT" "$h" --yes)"
+    ok "only $f changed: every file of the folder stays as it was" test "$was" = "$(tree "$w")"
+    ok "only $f changed: named once, with the file" test "$(grep -c "^skipped: skills/wrapped: retired.*you edited $f\. kept yours" <<< "$out")" = 1
+    no "only $f changed: nothing of it went to workflow-backups" test -n "$(find "$h/.claude/workflow-backups" -path '*skills/wrapped*' 2>/dev/null)"
+    out="$(inst "$ROOT" "$h" --yes)"
+    ok "only $f changed: the next run keeps it whole too" test "$was" = "$(tree "$w")" -a -n "$(grep '^skipped: skills/wrapped: retired' <<< "$out")"
+    out="$(inst "$ROOT" "$h" --yes --force)"
+    no "only $f changed: --force moves the folder out" test -e "$w"
+    ok "only $f changed: named with your edits, your copy in workflow-backups" test -n "$(grep 'skills/wrapped (retired, your edits)' <<< "$out")" -a -n "$(grep -rlx 'my edit' "$h/.claude/workflow-backups" 2>/dev/null)"
+  done
+  case "$(uname -s)" in MINGW*|MSYS*) ;; *) # a symlink needs rights on windows
+    h="$(newhome)"; old_install "$c" "$h"; mv "$h/.claude/skills/wrapped" "$h/mine"; ln -s "$h/mine" "$h/.claude/skills/wrapped"
+    out="$(inst "$ROOT" "$h" --yes)"
+    ok "a link to your own copy is left alone and named" test -L "$h/.claude/skills/wrapped" -a -f "$h/mine/SKILL.md" -a -n "$(grep '^skipped: skills/wrapped: retired, a link' <<< "$out")"
+    # links you put inside it, to a file, to a folder and to nothing: each is yours, so the folder stays. a linked folder is never walked into
+    h="$(newhome)"; w="$h/.claude/skills/wrapped"; old_install "$c" "$h"; mkdir "$h/mine"; cp "$w/audio.js" "$h/mine/"; was="$(tree "$w")"
+    ln -s "$h/mine/audio.js" "$w/a-link.js"; ln -s "$h/mine" "$w/b-folder"; ln -s "$h/nowhere" "$w/c-broken"
+    out="$(inst "$ROOT" "$h" --yes)"
+    ok "links inside it keep the folder whole" test "$was" = "$(tree "$w")" -a -L "$w/a-link.js" -a -L "$w/b-folder" -a -L "$w/c-broken"
+    ok "and each is named" grep -q '^skipped: skills/wrapped: retired.*you edited a-link.js b-folder c-broken\. kept yours' <<< "$out"
+    out="$(inst "$ROOT" "$h" --yes --force)"; b="$(dirname "$(find "$h/.claude/workflow-backups" -name c-broken)")"
+    ok "--force moves the links, not what they point at" test ! -e "$w" -a -L "$b/a-link.js" -a -L "$b/b-folder" -a -f "$h/mine/audio.js"
+    h="$(newhome)"; w="$h/.claude/skills/wrapped"; old_install "$c" "$h"; echo mine > "$w/locked.md"; chmod 000 "$w/locked.md"
+    if [ ! -r "$w/locked.md" ]; then # root reads everything
+      out="$(inst "$ROOT" "$h" --yes)"
+      ok "a file that cannot be read keeps the folder and is named" test -f "$w/wrapped.mjs" -a -e "$w/locked.md" -a -n "$(grep '^skipped: skills/wrapped: retired.*you edited locked.md\. kept yours' <<< "$out")"
+      h="$(newhome)"; old_install "$c" "$h"; rm "$h/.claude/workflow-manifest"; chmod 000 "$h/.claude/skills/cook/SKILL.md"
+      out="$(inst "$ROOT" "$h" --yes)"
+      ok "one we would replace is skipped and named, and the run goes on" test -n "$(grep '^skipped: skills/cook: you edited SKILL.md' <<< "$out")" -a -f "$h/.claude/skills/write/SKILL.md" -a -f "$h/.claude/workflow-manifest"
+    fi ;;
+  esac
+  h="$(newhome)"; w="$h/.claude/skills/wrapped"; mkdir -p "$w"; echo "my own skill" > "$w/SKILL.md"
+  no "a wrapped skill that was never ours: --status does not call it retired" grep -q wrapped <<< "$(inst "$ROOT" "$h" --status)"
+  out="$(inst "$ROOT" "$h" --yes)"; out="$out$(inst "$ROOT" "$h" --yes --force)"
+  ok "it stays, even with --force" grep -qx 'my own skill' "$w/SKILL.md"
+  no "and is not named" grep -q wrapped <<< "$out"
+else echo "skip  cannot build $c (shallow clone?)"; fail=$((fail+1)); fi
 
 echo "## old backup folders inside skills/ are moved out"
 h="$(newhome)"; mkdir -p "$h/.claude/skills/cook.bak-20250101-000000" "$h/.claude/skills/mine.bak-1"

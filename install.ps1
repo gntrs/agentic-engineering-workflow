@@ -107,24 +107,27 @@ function Ask($q) {
 }
 # -Yes never turns an optional part on
 function Opt([bool]$flag, $q) { if ($flag) { return $true }; if ($Yes) { return $false }; return (Ask $q) }
-function Sha($path) { return (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLower() }
+# a file that cannot be read has no hash: '', and that is never one of ours
+function Sha($path) { try { return (Get-FileHash -Algorithm SHA256 -LiteralPath $path -ErrorAction Stop).Hash.ToLower() } catch { return '' } }
 function Dest($rel) { return (Join-Path $Claude $rel) }
+# true when HASH is a copy we shipped at REL
+function Ours($rel, $h) { return [bool]($h -and (($script:Recorded.Contains($rel) -and $script:Recorded[$rel] -eq $h) -or $Known.ContainsKey($h))) }
 # new | same | clean (yours matches a copy we shipped) | edited
 function State($srcFile, $rel) {
   $dest = Dest $rel
   if (-not (Test-Path -LiteralPath $dest)) { return 'new' }
   $h = Sha $dest
   if ($h -eq (Sha $srcFile)) { return 'same' }
-  if (($script:Recorded.Contains($rel) -and $script:Recorded[$rel] -eq $h) -or $Known.ContainsKey($h)) { return 'clean' }
+  if (Ours $rel $h) { return 'clean' }
   return 'edited'
 }
+function Is-Link($item) { return [bool]($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) }
 # true when REL or a folder above it inside ~\.claude is a link (your own copy, kept elsewhere)
 function Linked($rel) {
   $p = $Claude
   foreach ($part in ($rel -split '/')) {
     $p = Join-Path $p $part
-    $item = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
-    if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $true }
+    if (Is-Link (Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue)) { return $true }
   }
   return $false
 }
@@ -145,11 +148,40 @@ function Pairs($src, $rel) {
   }
   return @(@{ Src = $src; Rel = $rel })
 }
-# every file under a folder, relative with forward slashes, built from item names so a short (8.3) and a long form of the same path never disagree
+# every file under a folder, relative with forward slashes, built from item names so a short (8.3) and a long form of the same path never disagree.
+# a link is listed by its own name and never walked into: what it points at is not in the folder
 function Rel-Files($dir, $prefix) {
   foreach ($i in @(Get-ChildItem -LiteralPath $dir -Force)) {
-    if ($i.PSIsContainer) { Rel-Files $i.FullName "$prefix$($i.Name)/" }
+    if ($i.PSIsContainer -and -not (Is-Link $i)) { Rel-Files $i.FullName "$prefix$($i.Name)/" }
     elseif ($i.Name -ne '.DS_Store') { "$prefix$($i.Name)" }
+  }
+}
+# a skill folder we renamed or retired goes out whole or stays whole: half a skill is a broken command
+function Folder-Files($rel) {
+  [string[]]$files = @(Rel-Files (Dest $rel) '')
+  # byte order, like LC_ALL=C sort in install.sh, so both name the files the same way
+  [Array]::Sort($files, [StringComparer]::Ordinal)
+  return $files
+}
+# the ones that are not a copy we shipped: you edited or added them. a link is always yours
+function Folder-Edits($rel, $files) {
+  return @($files | Where-Object { (Linked "$rel/$_") -or -not (Ours "$rel/$_" (Sha (Dest "$rel/$_"))) })
+}
+# true when we installed any of it. a skill of your own that only has the name is not ours to call retired
+function Folder-Shipped($rel, $files) {
+  foreach ($f in $files) { if ($script:Recorded.Contains("$rel/$f") -or (Ours "$rel/$f" (Sha (Dest "$rel/$f")))) { return $true } }
+  return $false
+}
+# every file to workflow-backups\
+function Folder-Out($rel, $files) {
+  $dir = Dest $rel
+  foreach ($f in $files) { Move-ToBackup "$rel/$f" }
+  # what is left is finder litter and empty folders: it goes too, so the folder is gone and the next run is quiet
+  if (-not $DryRun) {
+    Get-ChildItem -LiteralPath $dir -Recurse -File -Force -Filter '.DS_Store' | Remove-Item -Force
+    @(Get-ChildItem -LiteralPath $dir -Recurse -Directory -Force) + @(Get-Item -LiteralPath $dir) | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {
+      if (-not (Get-ChildItem -LiteralPath $_.FullName -Force)) { Remove-Item -LiteralPath $_.FullName }
+    }
   }
 }
 # one skill folder or one file, all or nothing. a group with a file you edited is left alone and named, unless -Force or you say yes
@@ -252,7 +284,9 @@ if ($Status) {
     if (Test-Path -LiteralPath (Dest "skills/$old") -PathType Container) { Write-Host "renamed:   skills/$old is skills/$($Renamed[$old]) now. the installer moves the old folder out unless you edited it" }
   }
   foreach ($rel in $Retired) {
-    if (Test-Path -LiteralPath (Dest $rel) -PathType Leaf) { Write-Host "retired:   $rel is no longer shipped. the installer moves it out unless you edited it" }
+    if (-not (Test-Path -LiteralPath (Dest $rel))) { continue }
+    if ((Test-Path -LiteralPath (Dest $rel) -PathType Container) -and -not (Folder-Shipped $rel @(Folder-Files $rel))) { continue }
+    Write-Host "retired:   $rel is no longer shipped. the installer moves it out unless you edited it"
   }
   Write-Host "$behind files behind the source, $editedCount edited by you. run the installer to update the ones you did not edit."
   exit 0
@@ -359,13 +393,7 @@ foreach ($old in @($Renamed.Keys)) {
   $new = $Renamed[$old]; $rel = "skills/$old"; $dir = Dest $rel
   if (-not (Test-Path -LiteralPath $dir -PathType Container)) { continue }
   if (Linked $rel) { $script:Skipped += "${rel}: a link to your own copy, left alone. it is /$new now"; continue }
-  [string[]]$files = @(Rel-Files $dir '')
-  # byte order, like LC_ALL=C sort in install.sh, so both name the files the same way
-  [Array]::Sort($files, [StringComparer]::Ordinal)
-  $edited = @($files | Where-Object {
-    $h = Sha (Dest "$rel/$_")
-    -not (($script:Recorded.Contains("$rel/$_") -and $script:Recorded["$rel/$_"] -eq $h) -or $Known.ContainsKey($h))
-  })
+  $files = @(Folder-Files $rel); $edited = @(Folder-Edits $rel $files)
   if ($edited.Count) {
     $names = $edited -join ' '
     if (-not ($Force -or ((-not $Yes) -and (Ask "$rel has your edits ($names). it is /$new now. move it to workflow-backups\?")))) {
@@ -377,14 +405,7 @@ foreach ($old in @($Renamed.Keys)) {
       continue
     }
   }
-  foreach ($f in $files) { Move-ToBackup "$rel/$f" }
-  # what is left is finder litter and empty folders: it goes too, so the folder is gone and the next run is quiet
-  if (-not $DryRun) {
-    Get-ChildItem -LiteralPath $dir -Recurse -File -Force -Filter '.DS_Store' | Remove-Item -Force
-    @(Get-ChildItem -LiteralPath $dir -Recurse -Directory -Force) + @(Get-Item -LiteralPath $dir) | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {
-      if (-not (Get-ChildItem -LiteralPath $_.FullName -Force)) { Remove-Item -LiteralPath $_.FullName }
-    }
-  }
+  Folder-Out $rel $files
   if ($files.Count) { $script:Moved += "$rel (renamed to skills/$new)" }
 }
 
@@ -393,13 +414,29 @@ foreach ($t in $Tools) {
   Install-Group "tools/$t" (Join-Path $Src "tools/$t") "tools/$t"
 }
 
-# 4b. a file an older version installed and this one no longer ships: moved out when it is one we shipped, kept and named when you edited it
+# 4b. a file or a whole skill folder an older version installed and this one no longer ships: moved out when it is what we shipped,
+# kept and named when you edited it. in a folder, one file you edited or added keeps all of it. a folder with nothing of ours in it is left alone
 foreach ($rel in $Retired) {
   $f = Dest $rel
-  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { continue }
+  if (-not (Test-Path -LiteralPath $f)) { continue }
+  $isFolder = Test-Path -LiteralPath $f -PathType Container
+  if ($isFolder) {
+    $files = @(Folder-Files $rel)
+    if (-not (Folder-Shipped $rel $files)) { continue }
+  }
   if (Linked $rel) { $script:Skipped += "${rel}: retired, a link to your own copy, left alone"; continue }
+  if ($isFolder) {
+    $edited = @(Folder-Edits $rel $files); $names = $edited -join ' '
+    if ($edited.Count -and -not ($Force -or ((-not $Yes) -and (Ask "$rel is no longer shipped and has your edits ($names). move it to workflow-backups\?")))) {
+      $script:Skipped += "${rel}: retired, no longer shipped, but you edited $names. kept yours, the whole folder. -Force moves it to workflow-backups\"; continue
+    }
+    Folder-Out $rel $files
+    $why = if ($edited.Count) { 'retired, your edits' } else { 'retired' }
+    if ($files.Count) { $script:Moved += "$rel ($why)" }
+    continue
+  }
   $h = Sha $f
-  if (($script:Recorded.Contains($rel) -and $script:Recorded[$rel] -eq $h) -or $Known.ContainsKey($h)) { $script:Moved += "$rel (retired)" }
+  if (Ours $rel $h) { $script:Moved += "$rel (retired)" }
   elseif ($Force -or ((-not $Yes) -and (Ask "$rel is no longer shipped and has your edits. move it to workflow-backups\?"))) { $script:Moved += "$rel (retired, your edits)" }
   else { $script:Skipped += "${rel}: retired, no longer shipped, but you edited it. kept yours. -Force moves it to workflow-backups\"; continue }
   Move-ToBackup $rel

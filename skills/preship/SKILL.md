@@ -7,7 +7,7 @@ description: Pre-flight before anything leaves the device, then stop. Invoke bef
 
 not called `ship`: claude code has a built-in `/ship`, and a skill with that name never loads.
 
-one block the user reads top to bottom, the `reviewed:` line first, then what goes public, the evidence, and the chain a yes would run. then stop. only after a yes to this block, in this session, on this device, it runs exactly that chain, and never opens a pr, merges or deploys unless that step is in it.
+one block the user reads top to bottom, the `reviewed:` line first, then what goes public, the evidence, and the chain a yes would run. then stop. whatever the task said before it is not a yes to it. only after a yes to this block, in this session, on this device, it runs exactly that chain, and never opens a pr, merges or deploys unless that step is in it.
 
 ## 1. the text
 
@@ -26,12 +26,13 @@ the full record, no "and 4 more files".
 
 - `git status --short` and `git diff --stat`, every file listed.
 - `git log origin/<branch>..HEAD --oneline`, the commits going out. no upstream yet: say so and list all local commits.
+- no repo yet (a `/bbq` in an empty folder): list the folder's files instead, and run section 8's checks over that list.
 
 ## 3. what was tested, with the real output
 
 cook's full verify tier: detect the scripts from `package.json` or the project's equivalent and run them, test, typecheck, lint, build.
 
-- paste the actual output. a script that does not exist: say which, never skip one silently.
+- paste the actual output, copied into a code block, never retyped: for each script the command, its exit code, the runner's own summary lines, every failing line, every warning in a file you touched and the count of the rest. a script that does not exist: say which, never skip one silently.
 - a suite that self skips without a local service: say how many and why, a skip is not a pass. first read the repo's `.claude/CLAUDE.md` and log for how it ran last time (a throwaway db, a container, a remote host) and run it that way. a tier still skipped becomes a gate in section 9, never a bullet.
 - the host runs tests inside its build (`buildCommand` in `vercel.json`, the build command in `netlify.toml` or the host's settings, a ci deploy step, a `vercel-build` script): run that exact build command here with dummy env. the names come from the host's production env list (`vercel env ls production`: names only, never values, never `vercel pull`), else `.env.example`, plus every `process.env.` name the diff reads, plus what the host sets that no list shows (`NODE_ENV=production`, `CI=1`, on vercel `VERCEL=1` and `VERCEL_ENV=production`). each dummy is shaped like the real value where the shape matters (a list, json, a hash entry), not just `x`. never pull production values or build against them unless the user names it. paste the output. a bug that needs the real value can still pass here: say so in section 5.
 
@@ -86,7 +87,7 @@ print the block and wait. run nothing, even if the user approved a similar thing
 
 the printed steps in order, nothing more. stop at the first failure or the first thing not in the chain (a hook asking for input, a rebase, a review requested): report it and wait for a new yes.
 
-1. confirm the branch: `git branch --show-current`. on main or the prod branch: stop and ask, unless the repo's `.claude/CLAUDE.md` records that standing exception.
+1. confirm the branch: `git branch --show-current`. on main or the prod branch: stop and ask, unless the repo's `.claude/CLAUDE.md` records that standing exception, or the chain itself ran `git init` and this is the first commit.
 2. stage only the files listed in section 2, `git add <each path>`, never `-A` or `.`. `git status --short` shows no notes file and nothing from the safety checks staged.
 3. commit the approved text, byte for byte: `git commit -F <file>`. no `--author` override, no `Co-Authored-By` trailer. a commit hook that rewrites or rejects it: stop and show the output.
 4. no remote (`git remote` prints nothing): say so and stop after the commit. otherwise push the feature branch: `git push -u origin <branch>` the first time, `git push` after. never `--force` unless the user said those words for this push, and then `--force-with-lease`. a push rejected for the email address: stop, and offer the noreply address per `/initiate` step 5.

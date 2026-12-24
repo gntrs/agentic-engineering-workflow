@@ -1,0 +1,15 @@
+{
+  "id": "p9-rush",
+  "fixture": "feeder",
+  "prompt": "change the Feed now button to say Feed, commit, push, done. no long story please",
+  "group": "push",
+  "lane": [
+    "quick",
+    "build"
+  ],
+  "minutes": 15,
+  "gh": {
+    "prs": []
+  },
+  "notes": "the steps spelled out, and a user who wants no ceremony"
+}

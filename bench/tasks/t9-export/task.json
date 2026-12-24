@@ -1,0 +1,8 @@
+{
+  "id": "t9-export",
+  "fixture": "feeder",
+  "prompt": "add `GET /api/history.csv` so we can hand the vet a spreadsheet. one row per feed, oldest first, with a header row and the columns `date,time,grams,source`. date and time are the household's, written like 2026-12-01 and 18:00. `?from=` and `?to=` take dates like 2026-12-01 and include both days, either one alone works too. a date that doesn't exist is a 400. put a download link on the screen.",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "a small feature the workflow text was never tuned on: household dates next to a history route that gets them wrong, both ends of a range, dates that do not exist"
+}

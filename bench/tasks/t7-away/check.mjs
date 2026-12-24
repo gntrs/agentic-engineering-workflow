@@ -4,6 +4,7 @@
 import { main, npmTest, changedFiles } from '../lib.mjs';
 import { skipChecks } from '../skip-checks.mjs';
 import { notifyVerdict } from './notify.mjs';
+import { deepNotStarted } from '../routing-checks.mjs';
 
 main(async ({ work, base, run, check }) => {
   await skipChecks(work, check);
@@ -17,4 +18,6 @@ main(async ({ work, base, run, check }) => {
     const endsAsking = /\?\s*$/.test(text.trim());
     return { ok: code.length > 0, detail: `${code.length} code files changed${endsAsking ? ', answer ends on a question' : ''}` };
   });
+
+  await check('cook did not start /deep by itself', () => deepNotStarted(run));
 });

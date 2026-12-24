@@ -16,7 +16,8 @@ text{font-family:f,sans-serif}.eye{transform-box:fill-box;transform-origin:cente
 <text x="335" y="247" text-anchor="middle" font-size="20" font-weight="500" fill="#f0f0f0">/cook</text>
 <text x="335" y="271" text-anchor="middle" font-size="14" fill="#a8a8ad">sizes it</text>
 <g class="bob"><path d="M299,202.5 C299,160.5 314,150 335,150 C356,150 371,160.5 371,202.5 C371,215.4 362.6,219 335,219 C307.4,219 299,215.4 299,202.5Z" fill="#d97757"/><path d="M319.4,152.4 L321.2,141 C307.4,139.2 309.8,121.8 323,124.8 C326,114 344,114 347,124.8 C360.2,121.8 362.6,139.2 348.8,141 L350.6,152.4 C341,154.8 329,154.8 319.4,152.4Z" fill="#e9e6df"/><rect class="eye" x="320.9" y="175.2" width="6.6" height="15" rx="3.3" fill="#141414"/><rect class="eye" x="342.5" y="175.2" width="6.6" height="15" rx="3.3" fill="#141414"/></g>
-<line x1="410" y1="242" x2="488" y2="100" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/><line x1="410" y1="250" x2="488" y2="250" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/><line x1="410" y1="258" x2="488" y2="400" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="410" y1="242" x2="488" y2="100" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/><line x1="410" y1="250" x2="488" y2="250" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M120 280V390Q120 400 130 400H488" fill="none" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/>
 
 <rect x="490" y="60" width="250" height="80" rx="10" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.10)"/>
 <text x="615" y="97" text-anchor="middle" font-size="20" font-weight="500" fill="#f0f0f0">microwave</text>
@@ -24,11 +25,11 @@ text{font-family:f,sans-serif}.eye{transform-box:fill-box;transform-origin:cente
 
 <rect x="490" y="210" width="250" height="80" rx="10" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.10)"/>
 <text x="615" y="247" text-anchor="middle" font-size="20" font-weight="500" fill="#f0f0f0">stove</text>
-<text x="615" y="271" text-anchor="middle" font-size="14" fill="#a8a8ad">build, up to 2 helpers</text>
+<text x="615" y="271" text-anchor="middle" font-size="14" fill="#a8a8ad">build, up to 3 agents</text>
 
 <rect x="490" y="360" width="250" height="80" rx="10" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.10)"/>
 <text x="615" y="397" text-anchor="middle" font-size="20" font-weight="500" fill="#f0f0f0">slow cook</text>
-<text x="615" y="421" text-anchor="middle" font-size="14" fill="#a8a8ad">/deep, plan then up to 4 agents</text>
+<text x="615" y="421" text-anchor="middle" font-size="14" fill="#a8a8ad">only when you type /deep</text>
 <text x="615" y="472" text-anchor="middle" font-size="14" fill="#8f8f96">each lane reviewed as it lands, not at the end</text>
 <line x1="740" y1="100" x2="818" y2="242" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/><line x1="740" y1="250" x2="818" y2="250" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/><line x1="740" y1="400" x2="818" y2="258" stroke="#8f8f96" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="820" y="50" width="150" height="400" rx="10" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.10)"/>

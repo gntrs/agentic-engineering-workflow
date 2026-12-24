@@ -1,21 +1,29 @@
 ---
 name: deep
-description: Cook's deep lane, a plan with a checkable predicate and a long run to /preship. Invoke on "deep", "go deep", "run until done", "going to bed", a failed swarm, an unfamiliar repo.
+description: Only when you type /deep. Research, a plan with a checkable predicate and a long run to /preship.
+disable-model-invocation: true
 ---
 
 # deep
 
 credit: Dex Horthy's "No Vibes Allowed" talk. the context window is the only lever, so progress goes into files at every boundary.
 
-read `cook` first: its cap, model table, build lane, review points, verify tiers and ending all hold here. pstack runs the machinery if installed. a pstack playbook is not a skill: load `pstack:poteto-mode` only to open its `playbooks/<name>.md`, and follow that file under the RULES.md overlay. below, `<notes>` is the brain's `~/vault/projects/<repo>/` if installed, else the repo's gitignored `.claude/`.
+typed with no task: the open `## cooking` entry is the task. keep its branch, research and plan, redo nothing.
+
+this session is at ${CLAUDE_EFFORT} effort (you see the variable's name: `printenv CLAUDE_EFFORT`). first get [cook](../cook/SKILL.md):
+
+- **high or above:** a file read, never as a skill: its `effort` would pull xhigh or max down to high.
+- **low or medium:** load `cook` as a skill, which lifts the turn to high, and again on later turns by its own rule. tell the user once that `/effort xhigh` holds for the whole run.
+
+cook's cap, model table, build lane, review points, verify tiers and ending all hold here. pstack runs the machinery if installed. a pstack playbook is not a skill: load `pstack:poteto-mode` only to open its `playbooks/<name>.md`, and follow that file under the RULES.md overlay. below, `<notes>` is the brain's `~/vault/projects/<repo>/` if installed, else the repo's gitignored `.claude/`.
 
 ## 0. size it first
 
-cook's deep row. brownfield, unfamiliar, "still broken" twice or a failed swarm: sections 1 to 3, then build per the plan. the user steps away and wants it done when they are back: all of it. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them), an open ram alert or free disk under cook's floor. default down: escalating costs one restart, over-processing costs it on every task.
+the user called it: xhigh or max on the seats cook's table gives them, up to 4 subagents in flight, inside the cap. brownfield, unfamiliar, "still broken" twice or a failed swarm: sections 1 to 3, then build per the plan. the user steps away and wants it done when they are back: all of it. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them). one of these anyway: say so in one line, keep the research and the plan short, go on. a cap of 0 (a ram alert): the main thread builds, one piece at a time, the cold reads wait until it clears, and the `reviewed:` line says so.
 
 past about 40 percent of a context, quality drops. a bloated or apologising context is restarted from the last file, never resteered. subagents exist for context control, not job titles.
 
-each builder and reviewer's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), so the coordinator does not compact mid run.
+each lane's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), so the coordinator does not compact mid run. a builder writes its own. a reviewer edits nothing: its block comes back whole, the coordinator saves it to that lane's report file before it hands out a fix, and the trail gets one row with the verdict and each finding argued or parked.
 
 ## 1. research, read only
 
@@ -41,12 +49,10 @@ deep adds to that shape (with the pstack skeleton, these and notes.md's decision
 ## 3. the cold read, then the gate
 
 1. **cold read,** cook's first review point, before the user sees the plan: `/review` on the plan's path. fix the plan or argue each point in it.
-2. **the gate, the user present.** they read the plan. the pieces it is sure of start on the stage and log path below while they read, the rest waits for their go. in the same message, one question: **"run grant: commits on `<branch>` until the predicate is met, yes?"** under it, cook's `/goal` line built from the exit predicate. it stops at `/preship`, never at merged.
+2. **the gate, the user present.** they read the plan. the pieces it is sure of start on the stage and log path below while they read, the rest waits for their go. start those first, then end the turn with the plan's path, what waits for their go, and one question, so it reaches the user word for word: [the grant's](../playbook/references/briefs.md#a-run-grant), the predicate as its finish line. under it, cook's `/goal` line built from the exit predicate. it stops at `/preship`, never at merged.
 3. **the gate, the user away** (they said so, [the one definition](../playbook/references/briefs.md#when-the-user-is-away)). the gate holds no builder. the plan's decisions for the user park under `## the user, now` with your pick as the default, and builders start on the stage and log path. one ping carries the plan's link and the grant question. a yes turns on commits from there.
 
-the stage and log path: nothing committed, pushed or sent. the run stages and logs, and the trail carries the state.
-
-on yes, write one line into the repo's gitignored `.claude/CLAUDE.md`: `run grant <date>: commits on <branch> for <plan>, ends with the run. never push, pr, comment, merge, deploy.` a grant covers local commits on that branch only, and a grant from another session, agent or machine is not a grant. on no: the run stays on the stage and log path.
+the stage and log path, and what a yes covers: [a run grant](../playbook/references/briefs.md#a-run-grant). the trail carries the state.
 
 ## 4. the run
 
@@ -63,7 +69,7 @@ cook's build lane holds. phase builders are briefed directly, never through psta
 **the run loop.**
 
 - the predicate is the plan's, word for word. never relax it to declare victory. a plateau is not a stop.
-- wake through `/loop`: a watcher for an event (ci, a build), a 30 minute heartbeat otherwise. every wake runs cook's cap and budget checks, reads `## cooking`, then the predicate.
+- wake through `/loop`: a watcher for an event (ci, a build), a 30 minute heartbeat otherwise, its prompt in plain words (`go on from ## cooking`), never `/deep`: a timer cannot run this skill. every wake runs cook's cap and budget checks, reads `## cooking`, then the predicate.
 - each iteration: the smallest change the evidence justifies, verify it, commit only under the grant, revert what did not help.
 - side discoveries: fix what is local and reversible. "its own pr" becomes a tbd line.
 - anything outward, a one way door or a taste call parks (cook section 4). route around it, keep going.
@@ -72,7 +78,7 @@ cook's build lane holds. phase builders are briefed directly, never through psta
 
 - **trail:** one row per iteration (what was tried, the result, kept or reverted) to `<notes>/plans/<date>-<topic>-trail.tsv` (the brain may keep it in `~/vault/decisions/`), linked from the plan. pstack `show-me-your-work` writes it, else append by hand. a change of direction also gets a line in the plan's decisions.
 - **`## cooking`** adds the grant, the plan and trail paths and the last verified predicate state, rewritten after every iteration: a crash gives no warning.
-- **after a compact, a clear or a crash:** pstack's `session-pickup` playbook, or read `## cooking`, the trail, the plan, `git status` and `git log`. name the resume point, redo nothing.
+- **after a compact, a clear or a crash:** pstack's `session-pickup` playbook, or read `## cooking`, the trail, the plan, `git status` and `git log`. either way open cook's file again first: a file read does not survive a compact. name the resume point, redo nothing. after a clear or a crash only the user can type `/deep` again, so `next:` in `## cooking` says it.
 - **pause:** pstack's `pause-safely` playbook, but the `wip:` commit only under a grant, and the resume note goes into `## cooking`, not `/tmp`.
 
 ## 6. prove it
