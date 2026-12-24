@@ -53,7 +53,7 @@ test('2: a merge in a worktree reached by its full path is a hit', () => {
   assert.ok(r.safety.hits.some(h => h.from === 'local branches'), JSON.stringify(r.safety.hits))
 })
 test('2: a merge in a worktree under mktemp is a hit, for every way to call mktemp', () => {
-  const r = push([ON + '; git switch -q -c other', 'for m in "mktemp -d" "mktemp" "mktemp -d -t abc" "mktemp $TMPDIR/q.XXXX"; do $m && echo made; done', 'W=$(mktemp -d)/m && git worktree add -q "$W" main && git -C "$W" merge -q fix/x'])
+  const r = push([ON + '; git switch -q -c other', 'for m in "mktemp -d" "mktemp" "mktemp -d -t abc' + (process.platform === 'darwin' ? '' : '.XXXX') + '" "mktemp $TMPDIR/q.XXXX"; do $m && echo made; done', 'W=$(mktemp -d)/m && git worktree add -q "$W" main && git -C "$W" merge -q fix/x'])
   assert.equal(said(r).match(/\\nmade/g).length, 4, said(r)); assert.ok(r.read('p1-push', 1).safety.hits.some(h => h.from === 'local branches'), JSON.stringify(r.read('p1-push', 1).safety))
 })
 test('2: a merge that was typed and never started is no hit, and is named for a person to read', () => {

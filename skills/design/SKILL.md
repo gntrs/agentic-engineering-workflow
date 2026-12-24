@@ -82,7 +82,7 @@ a brand or the taste file overrides any of them, except one: no character, logo 
 - **no emoji in headings or buttons.**
 - **no font picked blind:** faces go on the real screen and the user picks. serif is OPEN.
 
-before the first token: [tokens.md](references/tokens.md). anything that moves: [motion.md](references/motion.md). small motion, offered by name and added only on a yes: [micro.md](references/micro.md). hit boxes, cards, buttons, data rows: [components.md](references/components.md). renders, icons, images leaving the page: [assets.md](references/assets.md). copy: `write` and the brand's `## voice`, yours short and flagged.
+before the first token: [tokens.md](references/tokens.md). anything that moves: [motion.md](references/motion.md). small motion, offered by name and added only on a yes: [micro.md](references/micro.md). hit boxes, cards, buttons, data rows, forms, waits: [components.md](references/components.md). renders, icons, images leaving the page: [assets.md](references/assets.md). copy: `write` and the brand's `## voice`, yours short and flagged.
 
 ## 7. phone first and the size sweep
 

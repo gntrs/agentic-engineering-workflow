@@ -55,6 +55,21 @@ part of `design`: what breaks common parts and how big they must be. the look (c
 - a 40px look sits inside a 44px box with padding, never a `::before` hit area: the probe cannot see it, so it fails the sweep.
 - hover lifts 1px, `:active` `scale(.97)` after the hover rules so a press wins. hover inside `@media (hover: hover)`.
 
+## it feels fast
+
+use the ones the screen has a place for. none of them is a reason to add a part.
+
+- **a press answers within 100ms:** the pressed look or "Saving" at once, "Saved" only when the server says so.
+- **the result shows before the server agrees** (a sent message, a like) only when the app can put it back. a failure puts it back as it was, keeps what was typed and says why. never for money, a delete or a booking.
+- **first load:** a skeleton in the shape and size of what comes, so nothing jumps. not for a wait too short to see.
+- **a long wait says how long:** a bar with the time left when it is known, the step it is on when it is not. never a made up number.
+- **a search across many sources shows the work:** "12 of 40 airlines", results as they land. real counts only, never a delay added to look busy.
+- **a field takes what people type:** spaces, dashes, brackets, a pasted country code. format it for them, never an error about format the code could fix.
+- **errors sit by the field, when they leave it,** not on the first key. submit checks them all again and goes to the first wrong one. they say what is missing ("missing a dot") and go the moment it is right.
+- **show, do not make them remember:** an empty search opens on their recent ones, with a way to clear them.
+- **the few common actions first, the rest behind "More".** never hide the one they came for, or a delete's warning.
+- **a default already picked,** the one most people want. never a paid extra or a consent. "most popular" only when it is true.
+
 ## an agent's face
 
 - only when the user asks for a character: [visi](https://github.com/joshkim456/visi) (`visi-react`, mit, react and webgl) gives an ai agent an animated face whose feeling the model picks.

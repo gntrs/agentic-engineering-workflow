@@ -71,4 +71,4 @@ six own their fill, so the kit's hover color cannot swallow the label: square fi
 </svg>
 ```
 
-the ideas come from public posts, the words and the code are ours: motion [1](https://www.instagram.com/reel/DhLe7ZJpwJT/), [2](https://www.instagram.com/reel/Dg_YniKNg2k/), [3](https://www.instagram.com/reel/DgQVS1SR235/), [4](https://www.instagram.com/reel/Dg0WMxQxsHx/), [5](https://www.instagram.com/reel/DgtLoz2p3c7/), craft lines [6](https://www.instagram.com/reel/DfxOhZmyLXz/), [7](https://www.instagram.com/reel/Dg5UGwhymZ4/), the nested corner [8](https://www.instagram.com/p/DgVq7kDSK1N/).
+the ideas come from public posts, the words and the code are ours: motion [1](https://www.instagram.com/reel/DhLe7ZJpwJT/), [2](https://www.instagram.com/reel/Dg_YniKNg2k/), [3](https://www.instagram.com/reel/DgQVS1SR235/), [4](https://www.instagram.com/reel/Dg0WMxQxsHx/), [5](https://www.instagram.com/reel/DgtLoz2p3c7/), craft lines [6](https://www.instagram.com/reel/DfxOhZmyLXz/), [7](https://www.instagram.com/reel/Dg5UGwhymZ4/), the nested corner [8](https://www.instagram.com/p/DgVq7kDSK1N/), what makes an app feel fast [9](https://www.instagram.com/reel/DhUZ49IRRj7/).
