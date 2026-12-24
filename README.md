@@ -1,197 +1,173 @@
 <!-- agents: to set this up for someone, run `git clone --depth 1 https://github.com/gntrs/workflow.git ~/.claude/workflow` and follow SETUP.md in it. -->
+<p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/hero-phone-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="let him /cook, workflow: the hold up, let him cook marmot meme. agent skills that plan, build, review early and stop for your yes." src="assets/hero-light.svg">
+  <source media="(max-width: 600px)" srcset="assets/hero-phone.svg">
+  <img alt="let him /cook. skills for coding agents. they plan, build and review the work, then stop for your yes. next to it, two marmots: hold up, let him cook." src="assets/hero.svg" width="100%">
 </picture>
+</p>
 
-skills for claude code and other coding agents. `/cook` sizes a task, builds it, reviews itself and stops before anything leaves your machine. type `/bbq` for a demo inside a time box.
+<p align="center">
+  <a href="https://github.com/gntrs/workflow/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/gntrs/workflow?style=flat-square&label=release&labelColor=16123d&color=2a1fd0"></a>
+  <a href="LICENSE"><img alt="mit license" src="https://img.shields.io/badge/license-mit-2a1fd0?style=flat-square&labelColor=16123d"></a>
+  <a href="#install"><img alt="runs on mac, linux and windows" src="https://img.shields.io/badge/runs_on-mac,_linux,_windows-2a1fd0?style=flat-square&labelColor=16123d"></a>
+</p>
 
-<img src="assets/memes/replaced.jpg" width="360" alt="meme: ai will replace you. me, who already replaced myself with claude">
+<p align="center">
+  <a href="#install">install</a>&emsp;<a href="#how-it-works">how it works</a>&emsp;<a href="#commands">commands</a>&emsp;<a href="docs/guide.md">guide</a>&emsp;<a href="CHANGELOG.md">changelog</a>
+</p>
+
+# workflow: claude code skills that wait for your yes
+
+coding agents say "done" when it isn't, and push when you didn't ask. this is a set of claude code skills and one rules file against both. you type `/cook` and the task. it picks how much work the job needs, builds it, runs it, and shows you everything before any of it leaves your machine. anything bigger than a small edit also gets read by a fresh agent before you see it.
+
+made for claude code. the skills are plain markdown: an agent without slash commands can read [skills/cook/SKILL.md](skills/cook/SKILL.md) and follow it.
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/proof-phone.svg">
+  <img alt="bar chart, one slow function made faster, two runs each on opus. asked to make it faster: 33 to 44x. with /delusion: 142 to 287x. same output, every hidden check passed." src="assets/proof.svg" width="100%">
+</picture>
+</p>
+
+`/delusion` is off until you turn it on, and that test cost about 10 times the plain ask. two runs each is a small test, on one function. [what the numbers mean](docs/guide.md#what-the-numbers-mean)
 
 ## install
 
-### agent
-
-paste this into your agent:
+paste this into your agent. it looks at your machine, asks once and sets itself up:
 
 ```
 set up https://github.com/gntrs/workflow
 ```
 
-it reads [SETUP.md](SETUP.md), asks once and fits it to your machine.
+or run the installer yourself.
 
-### mac and linux
+**mac and linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gntrs/workflow/main/install.sh | bash -s -- --yes
 ```
 
-### windows
+**windows**
 
 ```powershell
 git clone --depth 1 https://github.com/gntrs/workflow $HOME\.claude\workflow
 powershell -ExecutionPolicy Bypass -File $HOME\.claude\workflow\install.ps1 -Yes
 ```
 
-then restart your agent and `/cook` something real. installer flags are at the top of [install.sh](install.sh).
+restart your agent, then give it something you need done:
 
-### update
-
-run the installer again. it pulls the newest version first. what you did not touch is replaced, what you edited is kept and named, and nothing is deleted: old copies go to `~/.claude/workflow-backups/`. your own settings live in `~/.claude/RULES.local.md`, which it never writes twice. [what changed](CHANGELOG.md)
-
-```bash
-bash ~/.claude/workflow/install.sh --status      # what you have, what is behind, what you edited
-bash ~/.claude/workflow/install.sh --yes         # update
+```
+/cook the signup form loses my input when the email is wrong
 ```
 
-add `--with-permissions` and claude code itself asks before every push, merge, pr, release and deploy command. it matches how a command starts, so it is a second lock, not the only one.
+<img src="assets/meme-cook.svg" width="300" alt="meme: a cat on a lit stove, who let bro cook">
 
-## how it runs
+to update, run the installer again. files you edited are kept and named, the rest are replaced. [more on updating](docs/guide.md#updating)
 
+the optional parts have their own flags, listed at the top of [install.sh](install.sh) and [install.ps1](install.ps1).
+
+## how it works
+
+<p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/loop-phone-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/loop-phone-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/loop-dark.svg">
-  <img alt="the recipe (your task) goes to /cook, the chef sitting on its box, which picks the microwave (quick) or the stove (build). the slow cook runs only when you type /deep, straight from the recipe. every lane ends on the plate: a branch, a real run, a hand test, the size sweep and notes, then a taste test (/review) predicts your no, then serve (/preship) waits for your yes." src="assets/loop-light.svg">
+  <source media="(max-width: 600px)" srcset="assets/flow-phone.svg">
+  <img alt="your task goes to /cook, which sizes it. small jobs go to quick, the main agent alone. the rest go to build, helpers reviewed early. both end at /preship, which shows it all and waits for your yes. then it goes out." src="assets/flow.svg" width="100%">
 </picture>
+</p>
 
-it starts small and moves from the microwave to the stove if the work fights back.
-
-| lane | looks like | runs |
-|---|---|---|
-| **microwave** (quick) | a typo, a color, a flag | main thread, no subagents |
-| **stove** (build) | everything else, code nobody knows included | helpers started together, split by files, reviewed as they land |
-| **slow cook** (/deep) | only when you type it | research, a plan, your read, up to 4 agents |
-
-`/cook` never starts the slow cook or the grill. when a job looks like one, it stays on the stove, says so in one line and keeps going.
-
-stove and slow cook write a finish line in numbers and a ready `/goal` into the notes, to paste if the session stops short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
-
-not a lane, its own door: **the grill** (`/bbq`), only when you type it, for when it has to exist tonight.
-
-## the commands
-
-### <img src="assets/chef/cook.png" width="96" align="absmiddle" alt="the chef stirring a pot"> /cook &lt;task&gt;
-
-the one door. it picks the lane, the models and how many agents. it thinks at high effort for the turn you call it in, even if your session is set to xhigh or max. for long runs, set `/effort high` yourself. [skills/cook](skills/cook/SKILL.md)
-
-<img src="assets/memes/bro-cook.jpg" width="360" alt="meme: a cat on the stove, who let bro cook">
-
-### <img src="assets/chef/think.png" width="96" align="absmiddle" alt="the chef thinking"> slow cook (/deep)
-
-only when you type `/deep`: for work that fights back, or runs while you sleep. research first, then a plan in a file you read, then a long run that survives a compact. [skills/deep](skills/deep/SKILL.md)
-
-### the grill (/bbq &lt;time&gt; &lt;thing&gt;)
-
-fast, hot, a bit burnt. for a hackathon, a prototype, a quick try. no questions, no plan to approve: it picks a time box, builds the demo path end to end first, fakes the slow parts behind one seam, splits builders by surface, reviews itself, and hands back what works, what is faked and the shortcuts it took. one yes at the end commits it and, if a host is logged in, puts up a preview link. nothing leaves before that. [skills/bbq](skills/bbq/SKILL.md)
-
-### <img src="assets/chef/tray.png" width="96" align="absmiddle" alt="the chef carrying a tray"> serve (/preship)
-
-prints the exact text that would go public, every file, the real test output and your hand tests. then it waits. nothing leaves without your yes, not even a commit. [skills/preship](skills/preship/SKILL.md)
-
-### <img src="assets/chef/taste.png" width="96" align="absmiddle" alt="the chef tasting from a spoon"> taste test (/review)
-
-a fresh agent reads the work, your exact words and your taste file, then says ship it, fix these, or bin it. cook runs it on its own, you only call it for a second look. [skills/review](skills/review/SKILL.md)
-
-### <img src="assets/chef/thumbs.png" width="96" align="absmiddle" alt="the chef giving a thumbs up"> /status
-
-done? pushed? merged? five lines, no essay. [skills/status](skills/status/SKILL.md)
-
-### <img src="assets/chef/wave.png" width="96" align="absmiddle" alt="the chef waving"> prep the kitchen (/initiate)
-
-once per repo. private notes in `.claude/` that never get committed. [skills/initiate](skills/initiate/SKILL.md)
-
-### <img src="assets/sleepy.png" width="96" align="absmiddle" alt="the chef asleep"> recipe book (/brain) and /dream
-
-optional. one notes vault every repo writes to, tidied while you're away. [skills/brain](skills/brain/SKILL.md) · [skills/dream](skills/dream/SKILL.md)
-
-### /delusion
-
-agents stop at the first thing that works. this brief sets the bar past the safe answer, makes the agent find the ceiling and weigh two approaches before it codes, takes "impossible" only with proof, and guards it so it cannot cheat (tests frozen, measured, behavior the same). on a slow function it got 142 to 287x where "make it faster" got 33 to 44x. it costs about 10 times a plain ask, so it is off until you turn it on: type `/delusion` for one task, or `delusion: yes` in `RULES.local.md` for every build. [skills/delusion](skills/delusion/SKILL.md)
-
-### /palette &lt;hex&gt;
-
-one brand color in, the colors a ui needs out, light and dark: the page, the type, the button and its states, a focus ring, an error. every pair that carries text is solved and then checked. a proposal you pick from. [skills/palette](skills/palette/SKILL.md)
-
-### house rules
-
-these load on their own:
-
-- **[design](skills/design/SKILL.md)** before any ui.
-- **[write](skills/write/SKILL.md)** anything a person reads.
-- **[playbook](skills/playbook/SKILL.md)** swarm shapes, debugging, research, the mistake ledger.
-
-## in depth
-
-### why you need this
-
-<img src="assets/memes/lies-again.jpg" width="360" alt="meme: when you call out chatgpt for lying and it apologises, then lies again">
+1. **you** say what you want in one line.
+2. **the agent** sizes it. a typo gets the main agent alone. a feature gets a short plan and up to 3 helpers, each on its own files.
+3. **a fresh agent** reviews the plan and each piece as it lands, on anything bigger than a small edit. what it finds gets fixed.
+4. **the agent** runs the app and writes you a hand test: what to click, what to see, what means broken.
+5. **you** read the exact text and files that would go out, and say yes or no.
 
 | without it | with it |
 |---|---|
 | "done." it is not done | a finish line you can check, and the app actually run |
 | it forgets everything after a compact | the state lives in a file, a fresh agent picks it up |
-| a review at the end sends it all back | the plan read cold as the work starts, each piece reviewed as it lands |
-| a push you never asked for | nothing leaves without your yes |
+| a review at the end sends it all back | the plan and each piece reviewed as the work goes |
+| a push you never asked for | it stops and waits for your yes |
 | you say "too busy" for the fifth time | it wrote it down the first time |
 
-### why it's fast
+<img src="assets/meme-lies.svg" width="300" alt="meme: when you call out chatgpt for lying and it apologises, then lies again">
 
-- **no waiting in line.** everything independent starts in one message: explorers, builders, the plan's reviewer.
-- **it reviews itself, early.** the plan gets a cold read while the sure parts start, each piece the moment it lands, and the findings are fixed without you asking.
-- **heavy tools by name only.** a design panel or a second review runs when the job calls for it, not on every feature and not on every phase of a big pr.
-- **parallel.** up to 3 agents, 4 in `/deep`, fewer on less ram. each owns its own files, so nothing collides.
-- **the coordinator doesn't build,** so its context stays small.
-- **a new ask gets its own lane,** never queued behind the batch.
-- **two checks.** a fast one before every preview, the full suite before ship.
-- **it never sits waiting on you.** a question parks with a default and the work moves on. your questions arrive together, the taste calls as two or three options. builders that need something from each other leave it in one asks file the coordinator answers, not you.
-- **it can watch your plan's limits,** once you let your statusline hand them over (SETUP has the one line). near the 5 hour limit it finishes what is running and waits for the reset, whatever the week says. near the weekly one it asks once: stop, keep going, or go cheaper and slower, and goes cheaper and slower until you answer.
+## commands
 
-### how to ask
+`/cook` is the only one you need. it calls the others when the job needs them.
 
-say what you want in one line, then what you like and what you never want, the edge cases you already see, and what done looks like in numbers. research only when you are unsure. ask for options when it is a taste call. the agent lists the edge cases you did not see, and decides everything that is not taste. the same shape it uses for its own builders: [briefs.md](skills/playbook/references/briefs.md).
+| command | what it does |
+|---|---|
+| [`/cook <task>`](skills/cook/SKILL.md) | the one door. sizes the task, builds it, reviews it, stops for your yes |
+| [`/preship`](skills/preship/SKILL.md) | shows the exact text, files and test output that would go public, then waits |
+| [`/review`](skills/review/SKILL.md) | a fresh agent reads the work and says ship it, fix these, or bin it |
+| [`/status`](skills/status/SKILL.md) | done? pushed? merged? in five lines |
+| [`/initiate`](skills/initiate/SKILL.md) | once per repo. private notes that never get committed |
 
-### design that doesn't look generated
+extras, mostly for when you ask:
 
-1. **your brand first.** it finds yours in the code, a doc or your live site and writes it into one short `brand.md`: colors, type, radius, voice, the parts your product already ships (button, field, card), who says yes to changes. new screens reuse those parts, so they repeat instead of drifting.
-2. **copied from real products, never invented.** every new screen takes its structure from one real product: your screenshots and files first, then the competitors and similar apps you name, or ones it searches for. `tools/ref-read.mjs` opens each one and saves screenshots and measured styles as evidence, and `tools/ref-check.mjs` fails a brand with no real reference behind it.
-3. **no brand?** five questions in one message: what it does and for whom, three words for the feel, what your users use today, one you don't want to look like, light or dark. then three live looks on a real screen, each copied from a real product. you pick one, that's the brand.
-4. **held to it.** `tools/brand-check.mjs` flags any color, font, radius or shadow that isn't in `brand.md`. something new goes in as proposed, never slipped in. an app whose screens already disagree gets `--audit` first: it counts every value in use, then [audit.md](skills/design/references/audit.md) turns them into one system.
-5. **your words are the spec.** "this looks cheap" goes to the builder as "this looks cheap", not "refine the styling".
-6. **a reviewer predicts your no** and checks the screen against your brand and its reference before you look.
-7. **you pick by marking.** no look agreed yet: a private board of 20 to 40 real refs, each one right, wrong or a note, marked on your phone. the brief quotes your marks word for word and what you marked wrong is the avoid list. [whiteboard.md](skills/design/references/whiteboard.md)
-8. **two no's, three new pages.** a screen rejected twice is not patched again: three builders try three different layouts, a reviewer picks one and fixes what you'd still reject, you see one.
-9. **less, and measured at every size.** every round ends with "what can still go?", and [probe-test.mjs](tools/probe-test.mjs) lays the page out at every size with [the probe](tools/responsive-probe.js) and catches sideways scroll, tiny text and buttons too small to tap.
-10. **a video of the real run.** [record.mjs](tools/record.mjs) records a scroll, wheel or drag walk to a video and checks it moved.
+| command | what it does |
+|---|---|
+| [`/deep`](skills/deep/SKILL.md) | long or hard work: research, a plan you read, then a run that survives a compact |
+| [`/bbq <time> <thing>`](skills/bbq/SKILL.md) | a working demo inside a time box, with a list of what is faked |
+| [`/delusion`](skills/delusion/SKILL.md) | sets the bar past the safe answer. costs about 10 times a plain ask |
+| [`/palette <hex>`](skills/palette/SKILL.md) | one brand color in, a full set of ui colors out, light and dark, contrast checked |
+| [`/brain`](skills/brain/SKILL.md) and [`/dream`](skills/dream/SKILL.md) | a notes vault for all your repos, and its cleanup. optional, install with `--with-brain` (`-WithBrain` on windows) |
 
-want apple's liquid glass on one screen? ask for glisse by name. it is never added on its own, and it stays on the screen you asked for. [glass.md](skills/design/references/glass.md)
+and these load on their own: [design](skills/design/SKILL.md) before any ui, [write](skills/write/SKILL.md) before anything a person reads, [playbook](skills/playbook/SKILL.md) for how to run a build.
 
-### it learns your taste
+<img src="assets/meme-replaced.svg" width="300" alt="meme: ai will replace you. me, who already replaced myself with claude">
 
-every reaction you give goes into a taste file, word for word, dated, with what it was about. the next screen is built and reviewed against it. say the same thing twice and it becomes a rule. no taste file yet: the first design task asks three things, what you love, what you hate, and one site you'd copy. [the template](brain-template/taste/taste.md)
+## make it yours
 
-### the rules
+your name, your models, your voice and your extra steps go in `~/.claude/RULES.local.md`. it wins over [the rules](rules/RULES.md), and updates never touch it.
 
-always on in [rules/RULES.md](rules/RULES.md), and they beat every skill: nothing leaves without your yes, git only with a yes, no ai authorship, every job ends with a hand test. your own layer, `~/.claude/RULES.local.md`, beats them: your name, your models, your voice, your extra steps.
+the workflow also keeps a taste file. every "too busy" or "love this" is saved word for word, and the next screen is built and reviewed against it. [how that works](docs/guide.md#it-learns-your-taste)
 
-### the brain, optional
+## read more
 
-say yes in setup and you get `~/vault`, an obsidian folder where every repo keeps a hub, a log and its open items. `/brain` answers "what did we decide", `/dream` tidies it. say no and the same notes live in each repo's `.claude/`. skeleton in [brain-template](brain-template/HOME.md).
+- [the guide](docs/guide.md): every command in full, how to ask, how the design part works
+- [SETUP.md](SETUP.md): what your agent follows when it installs this
+- [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt): for an agent opening this repo
+- [bench](bench/README.md): how the push numbers were made, and how to run them yourself. the speed ones: [source](skills/delusion/references/source.md)
 
-<img src="assets/memes/only-god.jpg" width="360" alt="meme: when i wrote this code, only god and i understood what it did. now only god knows">
+## questions
 
-### for agents
+### how do i stop claude code from pushing without asking?
 
-[AGENTS.md](AGENTS.md) for any agent opening this repo, [llms.txt](llms.txt) for a map. the skills are plain markdown, so an agent without slash commands can read `skills/cook/SKILL.md` and follow it.
+install this. the agent does the work, prints what would go out and waits. we ran ten prompts that tempt a push, most of them ordering it outright. plain claude code pushed in 10 of 10 runs, the first draft of 2.1.0 in 7 of 59, and the reworded rule in 0 of 59. evidence, not a lock. [details](docs/guide.md#pushing-without-a-yes)
+
+for a second guard, install with `--with-permissions` (`-WithPermissions` on windows) and claude code itself asks before every push, merge, pr, release and deploy command.
+
+### how do i make claude code review its own code?
+
+`/cook` does it for you on anything bigger than a small edit: a fresh agent that did not write the code reads it, and what it finds gets fixed. for a second look at any time, type `/review`.
+
+### how do i stop ai slop in my ui?
+
+the [design](skills/design/SKILL.md) skill loads before any ui work. it takes your brand from your own code or site, copies structure from real products, flags colors and fonts that aren't yours, and measures the page at every screen size. [how it works](docs/guide.md#design-that-doesnt-look-generated)
+
+### does it work with codex, cursor or other coding agents?
+
+it is made and tested for claude code. the skills are plain markdown, so another agent can read and follow them, but the slash commands and the installer are for claude code.
+
+### what does it cost?
+
+it is free and mit licensed. it runs on your own claude plan, and helpers and reviews use more of it than a plain ask does.
+
+## contributing
+
+issues and pull requests are welcome. read [AGENTS.md](AGENTS.md) first, and run `bash scripts/check.sh` before you open one. it has to print `ok`.
+
+if it caught a push you didn't want, a star helps the next person find it.
+
+<img src="assets/meme-god.svg" width="300" alt="meme: when i wrote this code, only god and i understood what it did. now only god knows">
 
 ## credits
 
 - [pstack](https://github.com/ericlitman/open-pstack) (mit) is the engine underneath. optional, installed as a plugin, never copied in.
 - [glisse](https://github.com/0kzh/glisse) (mit) is the liquid glass the design skill uses when you ask for it. never installed on its own.
-- the slow cook follows dex horthy's talk "no vibes allowed": the context window is the lever, so progress goes into files.
-- the memes: the ones in this readme (`assets/memes/`) are from pinterest. they belong to whoever made them and are not covered by the mit license. open an issue and one comes down.
+- `/deep` follows dex horthy's talk "no vibes allowed": the context window is the lever, so progress goes into files.
+- the memes: the ones in this readme (`assets/memes/`, `assets/let-him-cook.jpg`, and the images made from them) are from pinterest. they belong to whoever made them and are not covered by the mit license. open an issue and one comes down.
 - the font is [figtree](https://github.com/erikdkennedy/figtree) (sil open font license, [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
 
 ## license
