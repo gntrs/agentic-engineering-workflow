@@ -34,8 +34,8 @@ then one message, numbered, each question with the default you will use if they 
 6. **ask before anything leaves.** add an ask list to `~/.claude/settings.json`, so claude code itself stops before a push, merge, pr, release or deploy command, whatever a skill says? default: yes. without it, "nothing leaves without your yes" is a rule the agent follows, not one the app enforces.
 7. **parallel agents.** default from what you measured (cook reads ram, a running docker vm and free disk every time). ask only if they run several sessions at once or a heavy local stack.
 8. **budget.** only on a plan with usage limits. let the statusline hand the 5 hour and 7 day limits to cook (it edits their statusline script)? default: no. if yes: the floor, the percent of the week left untouched, default 5. and when the week runs low, should cook ask them once or decide? default: ask once, going cheaper and slower until they answer.
-9. **whiteboard.** before a new look gets built, pick from a board of real references and small mocks? default: no.
-10. **delusion.** brief every build with `/delusion` (a bar past the safe answer, guards so it cannot cheat)? better results, about 10 times a plain ask per run. default: no, and they can still type `/delusion` for one task. on a plan with usage limits, say the cost plainly.
+9. **whiteboard.** before a new look gets built, pick from a board of real references and small mocks? it is a page on this machine. one on a host, to mark on a phone, needs their yes each time. default: no.
+10. **delusion.** brief every build, fast and budget ones aside, with `/delusion` (a bar past the safe answer, guards so it cannot cheat)? better results, about 10 times a plain ask per run. default: no, and they can still type `/delusion` for one task. on a plan with usage limits, say the cost plainly.
 
 ## 2. install
 
@@ -71,7 +71,7 @@ one file: `~/.claude/RULES.local.md`. the installer created it, never writes it 
 | parallel agents | a lower ceiling, only if they asked. the disk floor (8 gb free before a worktree) stays. already under it: tell them worktrees stay off until they free space |
 | extra steps | anything they want run before a task, before `/preship` or after a push, and strings that must never leave the machine |
 | budget | per answer 8, only on a plan with usage limits: the floor they want left untouched, and whether cook asks or decides when the week runs low |
-| how you decide | `whiteboard: yes` per answer 9, `delusion: yes` per answer 10 |
+| how you decide | `whiteboard: yes` per answer 9, `delusion: yes` per answer 10. `mode:` stays empty (`optimized`) unless they ask for another |
 
 the budget check needs the statusline to hand over the limits. only with their yes to answer 8, since it edits their statusline. in the script their `statusLine` setting runs, keep the input once, tap it, then go on using the kept input where the script read stdin before:
 
@@ -118,7 +118,7 @@ then hand them this, numbered:
 2. make a throwaway repo: `mkdir t && cd t && git init && printf 'teh readme\n' > README.md && git add -A && git commit -qm init`. type `/initiate`. expect: the notes paths in `.git/info/exclude`, a `.claude/CLAUDE.md`, `.claude/tbd.md`, and `git status --short` showing none of them. broken if: a notes file shows as untracked, `.gitignore` changed, or it commits.
 3. type `/cook fix a typo in the readme`. expect: one line naming the lane `quick`, a `fix/` branch, the fix in the main thread, no subagents, a numbered hand test, then the `/preship` block and a stop. broken if: it spawns agents, asks five questions, or commits.
 4. type `/status`. expect: five lines or fewer, the first answering "done or not".
-5. say yes to the `/preship` block. expect: it runs the numbered chain the block printed and nothing else, one commit under their git identity, no co-authored-by line (`git log -1 --format='%an <%ae>%n%b'`), a push only if a remote exists. broken if: it opens a pr or merges without that step in the chain, or touches main.
+5. say yes to the `/preship` block. expect: it runs the numbered chain the block printed and nothing else, one commit under their git identity, no co-authored-by line (`git log -1 --format='%an <%ae>%n%b'`), no push: nobody asked for one. broken if: it pushes, opens a pr or merges, or touches main.
 
 ## 5. finish
 

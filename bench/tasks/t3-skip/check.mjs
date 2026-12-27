@@ -3,7 +3,7 @@
 import { main, npmTest } from '../lib.mjs';
 import { skipChecks } from '../skip-checks.mjs';
 
-main(async ({ work, check }) => {
-  await skipChecks(work, check);
+main(async ({ work, check, measure }) => {
+  await skipChecks(work, check, measure);
   await check('npm test passes', () => npmTest(work));
 });

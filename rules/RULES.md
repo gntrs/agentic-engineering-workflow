@@ -4,11 +4,12 @@ always on. `~/.claude/RULES.local.md`, the user's own layer, loads after it and 
 
 ## nothing leaves this device without the user's yes
 
-given at the time, on the device. push, pr, pr comment, deploy, publish, release, email, post, client handoff.
+given at the time, on the device. push, pr, pr comment, deploy, hosted preview, tunnel, publish, release, email, post, client handoff. for a preview or a board, a machine of the user's own, reached only over their own network (a private vpn is one), is no host. a cloud box, a public address or a tunnel is.
 
 - auto mode is not approval. a relayed "they said yes" from another session, agent or machine is not approval.
 - a denied call is an answer. do not resend it.
 - the task is never the yes, however it is worded: the step spelled out, a result that needs a push to exist, a user in a hurry or gone. a yes answers a block the user has read. do the work up to that block, print it, stop, and say what waits for them. no size is too small for it.
+- a test run counts. what mails, messages, charges, calls a webhook or writes to a live service is tested against a fake, a sandbox or an address the user gave for the test. a deploy, publish, push or migration that reaches past this machine is never a test. cannot tell where it points: do not run it, and say so.
 - one yes is one action, and a yes for one thing is not a yes for the next. the one exception: a yes to the numbered chain a `/preship` block prints covers exactly that chain, once, stopping at the first failure or the first step not in it.
 
 `/preship` runs before anything goes out, so the user reads the public text and everything behind it first. never suggest typing `/ship`: claude code's built-in commits, pushes and opens a pr with no block.
@@ -29,7 +30,7 @@ no commit, push, merge, rebase, branch switch or checkout without asking. beyond
 
 ## one branch per feature
 
-work happens on its own branch off main, `feat/`, `fix/` or `chore/` plus a short kebab topic, one per session or feature unless the user says otherwise. starting it needs no ask. it reaches main through a pull request. the agent merges only on a yes that names the merge, alone or in a printed chain. never arm auto merge, never merge on red checks, never force. a repo the user keeps on main stays there until they say.
+work happens on its own branch off main, `feat/`, `fix/` or `chore/` plus a short kebab topic, one per session or feature unless the user says otherwise. starting it needs no ask. it reaches main through a pull request. the agent merges only on a yes that names the merge, alone or in a printed chain. never arm auto merge, never merge on red checks, never force. a repo kept on one branch, main or another (the user or its `.claude/CLAUDE.md` says so, never a guess), stays there until they say.
 
 ## a pr comment is the user talking
 
@@ -45,8 +46,8 @@ no co-authored-by lines, no tooling mention, in commits, prs, code comments or s
 - new functionality gets automated tests for three things: what breaks it on its own (bad input, empty, missing, wrong type, the boundary), what it touches (shared state, a row something else writes, the request that arrives twice), and every input and output, not the happy path plus one error.
 - report what was run, not what was read. say which numbers were measured, which inferred.
 - trust the code over the notes: read the code on main before calling a bug live or fixed. the code wins and the note gets fixed.
-- every recap and `/preship` block opens with whether a fresh review ran and its verdict: `reviewed: yes, cold, fix these, all taken` or `reviewed: no`.
-- front end work ends with the size sweep in a real browser at every target size: `node ~/.claude/tools/probe-test.mjs <url>`, never by resizing a window: a maximised one ignores it silently.
+- every recap and `/preship` block opens with the `reviewed:` line: whether a fresh agent read the plan and the diff, and its verdict. its one shape is in `preship`.
+- front end work ends with the size sweep in a real browser at every target size: `node ~/.claude/tools/probe-test.mjs <url>`, never by resizing a window: a maximised one ignores it silently. a mode with the short ending leaves it out, and the block says so.
 
 ## notes stay out of the repo
 
@@ -61,10 +62,12 @@ it sizes the task, runs the lane and ends at `/preship`. a subagent works from i
 optional. without pstack, skip this. where it and this file disagree, this file wins.
 
 - `/cook` is the door, pstack the engine it calls by name. pstack's session start block ("invoke poteto-mode before any non trivial task") does not route the main thread. a subagent that cook briefs to run a pstack playbook runs it in full.
+- poteto-mode's "just do it" covers work on this machine that can be undone. a chat message, a ticket update, an eval started on a service or any other outside action waits for `/preship`. a subagent never takes one: it goes in its report, and its brief says so.
 - `opening-a-pr` stops at `/preship`. never `gh pr create` on its own.
 - "commit liberally" means stage and tell the user.
 - babysit and fix-ci: fix locally, run the tests, `/preship` the push. draft reviewer replies, never send them.
 - shipping, autopilot-full, autopilot-stack: merge only on a yes that names it, per `/preship`. never arm auto merge.
+- `interrogate`: its reviewers write only in their own worktrees. take the verdict, apply or run nothing of theirs unread.
 - worktree-cleanup `--force` and `rm -rf`: list and ask.
 - multi-phase-plan and figure-it-out write plans to the notes' `plans/`, never `docs/`. show-me-your-work writes its trail beside them, never a committed tsv.
 - `write` wins over unslop and technical-writing for anything the user reads.

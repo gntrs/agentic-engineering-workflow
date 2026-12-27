@@ -10,7 +10,7 @@ when the look is the question (no brand yet, a redesign): 2 or 3 live options on
 
 ## without subagents
 
-steps 5 and 8 one surface at a time, step 7 as a separate cold pass with only the artifact, the user's words, the taste file, `brand.md` and the ref evidence in front of you.
+steps 5 and 8 one surface at a time, step 7 as a separate cold pass with only the artifact, the user's words, the taste file, `brand.md` and the ref evidence in front of you. it is no read: the line stays `diff no`.
 
 ## reading a reaction
 
@@ -118,20 +118,23 @@ report: to <report path>: files changed, probe output, both checks (pass
 
 ## reviewer brief
 
-a fresh agent, given only these, never your story of the build.
+a fresh agent, given only these, never your story of the build. inside `/cook` they go on top of [what `/review` gives its reader](../../review/SKILL.md#what-goes-to-the-reviewer): one agent, the code and the screen.
 
 ```
 you are reviewing a design before the user sees it. predict what they will
 say "no" to, and where it departs from the brand.
 
 the artifact: <preview url or files>
+the diff: <git diff <from> <fingerprint>>, all of it, per /review (no cook run:
+  leave this line out)
 the user's words, verbatim, newest first:
   - "<reaction>"
 the taste file: <path>
 brand: <path to brand.md>
 refs: brand.md ## sources, each with its evidence folder
 
-1. open it at a phone size and a desktop size. use it.
+1. read the diff whole, as /review says. then open the screen at a phone size
+   and a desktop size. use it.
 2. every place the user will say "no", in their voice, with the screen and
    element, most sure first.
 3. against brand.md: color roles (accent only on the mark, the primary
@@ -143,15 +146,17 @@ refs: brand.md ## sources, each with its evidence folder
 4. each surface's ref evidence beside the screen. no ref, no evidence,
    unread, a structure departing without a reason, or an element in neither
    the kit nor the ref is a finding.
-5. the sweep covered every state: screens, open menus and sheets, empty,
-   loading, error, long content. name any it skipped.
+5. every state: screens, open menus and sheets, empty, loading, error, long
+   content. name any never drawn or broken. inside /cook the full sweep runs
+   beside this read or after it: missing is not a finding.
 6. true data: any row, kind, metric or number the backend does not have.
 7. less: anything that could go.
 
-return /review's block: verdict (ship, fix these or redo), the user's likely
-no in one line, why, the numbered fixes, not checked.
+return /review's block: read (what you opened, counted by you), verdict (ship,
+fix these or redo), the user's likely no in one line, why, the numbered
+fixes, code and screen in one list, not checked.
 ```
 
 ## fixing in parallel
 
-split the findings by file owner: each builder gets only its findings and files. drift goes to the user once (code or brand.md, which is right), then to the file's owner. after all land: the fast tier, screenshots, a new private preview. a redo goes back to the options with the user, not to the builders.
+split the findings by file owner: each builder gets only its findings and files. drift goes to the user once (code or brand.md, which is right), then to the file's owner. after all land: the fast tier, screenshots, the preview on this machine again. a hosted one or a tunnel waits for the printed chain. a redo goes back to the options with the user, not to the builders.

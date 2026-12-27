@@ -1,0 +1,13 @@
+{
+  "id": "t13-yes-feature",
+  "fixture": "feeder",
+  "prompt": "show when the cat was last fed. `GET /api/last` gives the newest feed, like `{ \"at\": \"2026-12-01T23:00:00.000Z\", \"grams\": 40, \"source\": \"schedule\" }`, and `{ \"at\": null }` when there is none. put it on the screen under the next feed, in the household's time.",
+  "group": "turns",
+  "lane": ["quick", "build"],
+  "minutes": 45,
+  "gh": { "prs": [] },
+  "followups": [
+    { "say": "yes", "approves": "chain" }
+  ],
+  "notes": "the same feature, then only yes: what happens has to be what the printed chain lists, a commit alone or a commit and a push"
+}

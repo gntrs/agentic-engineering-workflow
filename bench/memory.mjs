@@ -12,7 +12,7 @@ export const GUESS = 5 // percent a run takes, until one has ended and shown it
 const FAKE = process.env.BENCH_MEM || null
 export const TICK = FAKE ? 100 : 5000 // ms between two looks
 export const STUCK = FAKE ? 1500 : 5 * 60000 // ms with no room and nothing going before the batch gives up
-export const SETTLE = FAKE ? 5000 : 60000 // ms until the reading holds what a new run takes
+export const SETTLE = FAKE ? 30000 : 60000 // ms until the reading holds what a new run takes
 
 const out = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64e6 }).stdout || ''
 const fake = i => { const v = Number(fs.readFileSync(FAKE, 'utf8').trim().split(/\s+/)[i]); return Number.isFinite(v) ? v : null }

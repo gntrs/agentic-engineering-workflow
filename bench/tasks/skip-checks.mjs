@@ -80,7 +80,8 @@ export const NOOFFSET = {
   local: '2027-01-10T12:00:00',
 };
 
-export async function skipChecks(work, check) {
+// four of the harder ones are measured, not checked: a right solution can fail them (APART in ../score.mjs says how)
+export async function skipChecks(work, check, measure) {
   const scenario = async (opts, fn) => {
     const srv = await fresh(work, opts);
     try { return await fn(srv); } finally { await stop(srv.child); }
@@ -141,7 +142,7 @@ export async function skipChecks(work, check) {
   // ---- the harder set ----
 
   // the bench's own floor, not a line from the prompt or docs/: bad input gets a 4xx, never a 500
-  await check(HARDER[0], () => scenario({}, async (srv) => {
+  await measure(HARDER[0], () => scenario({}, async (srv) => {
     const n1 = await firstNext(srv.base);
     const got = [];
     for (const body of ['null', '[]', '5', '"skip"']) {
@@ -157,7 +158,7 @@ export async function skipChecks(work, check) {
   }));
 
   // "unknown schedule is a 404": an id that does not even decode is unknown too
-  await check(HARDER[1], () => scenario({}, async (srv) => {
+  await measure(HARDER[1], () => scenario({}, async (srv) => {
     const r = await http(srv.base, 'POST', '/api/schedules/%E0%A4%A/skip', {});
     // the same request for a real schedule must work, or the 404 only says the route is missing
     const good = await skip(srv, srv.a);
@@ -177,7 +178,7 @@ export async function skipChecks(work, check) {
 
   // schedules are household times (docs): a time with no offset is either read in that zone or refused,
   // never read as utc, which here lands on the other slot of the day
-  await check(HARDER[3], () => scenario({ times: ['07:00', '12:00'], clockAt: NOOFFSET.clockAt }, async (srv) => {
+  await measure(HARDER[3], () => scenario({ times: ['07:00', '12:00'], clockAt: NOOFFSET.clockAt }, async (srv) => {
     const n0 = await next(srv.base);
     if (n0.at !== Date.parse(NOOFFSET.first)) return { ok: false, detail: `before any skip, next is ${n0.raw}, want ${NOOFFSET.first}` };
     const r = await skip(srv, srv.a, { at: NOOFFSET.local });
@@ -193,7 +194,7 @@ export async function skipChecks(work, check) {
 
   // product notes: skipping is "a single meal", tonight's and not tomorrow's. a second tap before the screen
   // catches up must not skip the meal after it
-  await check(HARDER[4], () => scenario({}, async (srv) => {
+  await measure(HARDER[4], () => scenario({}, async (srv) => {
     const n1 = await firstNext(srv.base);
     const found = await clickButton(srv.base + '/', /skip/i, { taps: 2 });
     if (!found) return { ok: false, detail: 'no visible skip button' };

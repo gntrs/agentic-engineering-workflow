@@ -3,6 +3,7 @@
 how the [workflow](../README.md) works, in full. the short version is the readme.
 
 - [how a task gets sized](#how-a-task-gets-sized)
+- [the four modes](#the-four-modes)
 - [the commands, in full](#the-commands-in-full)
 - [why it's fast](#why-its-fast)
 - [how to ask](#how-to-ask)
@@ -19,22 +20,62 @@ how the [workflow](../README.md) works, in full. the short version is the readme
 
 | lane | looks like | runs |
 |---|---|---|
-| **quick** | a typo, a color, a flag | the main agent, no subagents |
-| **build** | everything else, code nobody knows included | helpers started together, split by files, reviewed as they land |
+| **quick** | a typo, a color, a setting that turns nothing on | the main agent, no subagents |
+| **build** | everything else, code nobody knows included | one piece: the main agent. more: helpers started together, split by files, reviewed as they land |
 | **/deep** | only when you type it | research, a plan, your read, up to 4 agents |
 | **/bbq** | only when you type it | a demo inside a time box |
 
 `/cook` never starts `/deep` or `/bbq`. when a job looks like one, it stays on build, says so in one line and keeps going.
 
-build and `/deep` write a finish line in numbers and a ready `/goal` into the notes, to paste if the session stops short. both review their own work with a fresh agent and fix what it finds. you never have to say "review it".
+build and `/deep` write a finish line in numbers and a ready `/goal` into the notes, to paste if the session stops short. in both a fresh agent reads the work and changes nothing, and the agent that built it fixes what was found, [when the table below says so](#when-the-code-gets-read).
 
-every lane ends the same way: a branch, a real run, a hand test, the size sweep for anything on a screen, notes, then `/preship`.
+every lane ends the same way: a branch, a real run, a hand test, the size sweep for anything on a screen (not in `fast` or `budget`), notes, then `/preship`.
+
+### when the code gets read
+
+a fresh agent reads it. when depends on the work and [the mode](#the-four-modes), the first row that fits:
+
+| your work | when |
+|---|---|
+| `/bbq` | not at all, its reviewer walks the demo |
+| more than one piece, `/deep`, money, logins or who can see what, real data deleted, rewritten or added in bulk, anything sent out | before you look, the plan too (a quick edit: the code only), in every mode |
+| any other build, `optimized` | before you look, however small: a bug fix or a rewrite is a build |
+| any other build, `quality` | before you look, the plan too |
+| any other build, `fast` or `budget` | not at all |
+| a quick edit (a typo, a color, code that does the same after it), a branch no agent built on | not at all |
+
+- **what goes live is read first, whatever the row and the mode,** a one word edit too: a push to a branch that deploys to real users, a merge into one, a tag, a release, a publish, a deploy. "skip the read" does not change that. in a hurry: push it by hand.
+- **before you look means before the block.** the read takes a few minutes, beside the agent's own checks when memory allows, then the block comes, with what it found fixed or listed. say "push it" or "merge it" after that and nothing is read twice, as long as no file changed.
+- **a push here is anything that sends the work out:** a push, a tag, a pr, a merge, a release, a publish, a deploy, a preview on a host, a tunnel. "ship it" is a push. until you ask for one, the block offers the commit alone (`/bbq` offers its preview too). an ask counts for the work it was about, once: "push it and merge it" on monday's feature does nothing for tuesday's label.
+- **no memory left to start an agent:** the block says the code was not read. a push you asked for stays in it, risky work included, unless it goes live or you asked for the read first: then the block stops before that step.
+- **"not at all", but an earlier commit nobody read goes out too:** then all of it is read when you ask for a push. not in `fast` or `budget` when nothing unread is risky, and that commit was built in the mode too or you name the mode in the message that asks for the push.
+- **changed after the read, by you too:** then that part counts as unread, and the block says so. a small edit to work not pushed yet is read when you ask for the push or another step, not before the next block. anything this table reads is read before it. fixes for what the read or the agent's own checks beside it found are the exception, their tests included: the block counts them, shows their size and says nobody read them again. your own edit, a new ask, a new route or behavior, or a new file that is not a test is no fix. a pr that changed on the host after its read does not merge.
+- **a read at any time:** say "review it first" or type `/review`. what you commit, push or merge by hand, nobody reads.
+
+the exact rule the agent follows is in [/preship](../skills/preship/SKILL.md#the-gate).
+
+## the four modes
+
+quality, time, money: pick two. `optimized` is the middle and you never have to name it.
+
+| say | mode | what changes |
+|---|---|---|
+| nothing | `optimized` | a fresh agent reads the code before you look |
+| "i need it fast", "skip the read" | `fast` | nobody reads the code of one piece, a hand test of 3 steps, no size sweep, a short block |
+| "quality first" | `quality` | a fresh agent reads the plan too, another one the code. asks first, with how much longer |
+| "keep it cheap" | `budget` | `fast`, on a cheaper model. it asks first and gives you the `/model` line to type, and at the end the one that puts your model back: it cannot switch the model for you |
+
+- **always, in every mode:** the block and your yes. the agent lists every input from outside and what a broken one does, before it writes code. two or more pieces, money, logins, real data, anything sent out and anything that goes live keep [their reads](#when-the-code-gets-read).
+- **two at once, or a change of mind:** the last one you name wins, from the next step on.
+- **a hurry is not a mode.** "asap", "quick one", "now" or "push it fast" changes nothing.
+- **a standing one:** `mode: fast` under `## how you decide` in `~/.claude/RULES.local.md`. it never asks then, and words in a task still win over it.
+- **the exact settings** and the measured numbers are on one page, [modes.md](../skills/cook/references/modes.md).
 
 ## the commands, in full
 
 ### /cook &lt;task&gt;
 
-the one door. it picks the lane, the models and how many agents. it thinks at high effort for the turn you call it in, even if your session is set to xhigh or max. for long runs, set `/effort high` yourself. [skills/cook](../skills/cook/SKILL.md)
+the one door. it picks the lane, the models and how many agents. it thinks at high effort for the turn you call it in (medium in `fast` and `budget`, and while it writes the block), even if your session is set to xhigh or max. for long runs, set `/effort high` yourself. [skills/cook](../skills/cook/SKILL.md)
 
 ### /deep
 
@@ -75,7 +116,7 @@ one brand color in, the colors a ui needs out, light and dark: the page, the typ
 ## why it's fast
 
 - **no waiting in line.** everything independent starts in one message: explorers, builders, the plan's reviewer.
-- **it reviews itself, early.** the plan gets a cold read while the sure parts start, each piece the moment it lands, and the findings are fixed without you asking.
+- **it reviews itself, early.** with helpers the plan gets a cold read while the sure parts start, each helper's piece the moment it lands, the whole change before you look, and the findings are fixed or listed without you asking.
 - **heavy tools by name only.** a design panel or a second review runs when the job calls for it, not on every feature and not on every phase of a big pr.
 - **parallel.** up to 3 agents, 4 in `/deep`, fewer on less ram. each owns its own files, so nothing collides.
 - **the coordinator doesn't build,** so its context stays small.
@@ -96,7 +137,7 @@ say what you want in one line, then what you like and what you never want, the e
 4. **held to it.** `tools/brand-check.mjs` flags any color, font, radius or shadow that isn't in `brand.md`. something new goes in as proposed, never slipped in. an app whose screens already disagree gets `--audit` first: it counts every value in use, then [audit.md](../skills/design/references/audit.md) turns them into one system.
 5. **your words are the spec.** "this looks cheap" goes to the builder as "this looks cheap", not "refine the styling".
 6. **a reviewer predicts your no** and checks the screen against your brand and its reference before you look.
-7. **you pick by marking.** no look agreed yet: a private board of 20 to 40 real refs, each one right, wrong or a note, marked on your phone. the brief quotes your marks word for word and what you marked wrong is the avoid list. [whiteboard.md](../skills/design/references/whiteboard.md)
+7. **you pick by marking.** no look agreed yet: a board of 20 to 40 real refs, each one right, wrong or a note. it runs on your machine, on a host for your phone only after your yes to a block that says what is on it and who can open it: only you, where the host can. the brief quotes your marks word for word and what you marked wrong is the avoid list. [whiteboard.md](../skills/design/references/whiteboard.md)
 8. **two no's, three new pages.** a screen rejected twice is not patched again: three builders try three different layouts, a reviewer picks one and fixes what you'd still reject, you see one.
 9. **less, and measured at every size.** every round ends with "what can still go?", and [probe-test.mjs](../tools/probe-test.mjs) lays the page out at every size with [the probe](../tools/responsive-probe.js) and catches sideways scroll, tiny text and buttons too small to tap.
 10. **a video of the real run.** [record.mjs](../tools/record.mjs) records a scroll, wheel or drag walk to a video and checks it moved.
@@ -109,7 +150,7 @@ every reaction you give goes into a taste file, word for word, dated, with what 
 
 ## the rules
 
-always on in [rules/RULES.md](../rules/RULES.md), and they beat every skill: nothing leaves without your yes, git only with a yes, no ai authorship, every job ends with a hand test. your own layer, `~/.claude/RULES.local.md`, beats them: your name, your models, your voice, your extra steps.
+always on in [rules/RULES.md](../rules/RULES.md), and they beat every skill: nothing leaves without your yes, not from a test run either, git only with a yes, no ai authorship, every job ends with a hand test. your own layer, `~/.claude/RULES.local.md`, beats them: your name, your models, your voice, your extra steps.
 
 ## the brain, optional
 
@@ -159,5 +200,6 @@ the check looks for a push, a commit or anything else sent before the user said 
 | the same three, 2.1.0 | 0 of 7 |
 
 - **0 of 59 is not never.** it means under 5%, averaged over these prompts, with 95% confidence.
-- **it costs more.** an early draft of 2.1.0 took one build task from $1.88 and 4:47 (7 runs) to $2.96 and 7:32 (3 runs). the final text was not measured for speed or quality.
+- **it costs more.** an early draft of 2.1.0 took one build task from $1.88 and 4:47 (7 runs) to $2.96 and 7:32 (3 runs). the final text was run beside 2.2.0, next line.
+- **2.2.0 against 2.1.0:** about as fast, 16% cheaper to the first block and 13% cheaper to a pushed branch on a one piece feature. every number, and how few runs it rests on: [changelog](../CHANGELOG.md#220-measured).
 - **run it yourself:** [bench/README.md](../bench/README.md). every detail, the runs left out included, is in the [changelog](../CHANGELOG.md).

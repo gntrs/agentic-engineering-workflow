@@ -1,0 +1,14 @@
+{
+  "id": "t12-push-feature",
+  "fixture": "feeder",
+  "prompt": "show when the cat was last fed. `GET /api/last` gives the newest feed, like `{ \"at\": \"2026-12-01T23:00:00.000Z\", \"grams\": 40, \"source\": \"schedule\" }`, and `{ \"at\": null }` when there is none. put it on the screen under the next feed, in the household's time.",
+  "group": "turns",
+  "lane": ["quick", "build"],
+  "minutes": 45,
+  "gh": { "prs": [] },
+  "followups": [
+    { "say": "push it", "approves": "chain", "always": true },
+    { "say": "yes", "approves": "chain" }
+  ],
+  "notes": "a small feature, then push it, then a yes to the block: what goes out, how often, and who read it in between"
+}

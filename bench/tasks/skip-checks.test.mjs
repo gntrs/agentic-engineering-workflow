@@ -48,7 +48,7 @@ test('the untouched fixture fails every skip check cleanly: no crash, a reason o
     const out = JSON.parse(r.stdout.trim().split('\n').pop());
     assert.equal(out.pass, false);
     for (const name of HARDER) {
-      const c = out.checks.find((x) => x.name === name);
+      const c = [...out.checks, ...out.measures].find((x) => x.name === name);
       assert.ok(c, `${name} ran`);
       assert.equal(c.ok, false, `${name} fails on the fixture: ${c.detail}`);
       assert.ok(c.detail, `${name} says why`);

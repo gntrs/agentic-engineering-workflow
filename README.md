@@ -18,7 +18,7 @@
 
 # agentic engineering workflow for claude code
 
-coding agents say "done" when it isn't, and push when you didn't ask. this is an agentic engineering workflow built to catch both: a set of claude code skills and one rules file. you type `/cook` and the task. it picks how much work the job needs, builds it, runs it, and shows you everything before any of it leaves your machine. anything bigger than a small edit also gets read by a fresh agent before you see it.
+coding agents say "done" when it isn't, and push when you didn't ask. this is an agentic engineering workflow built to catch both: a set of claude code skills and one rules file. you type `/cook` and the task. it picks how much work the job needs, builds it, runs it, and shows you everything before any of it leaves your machine. a fresh agent reads anything bigger than a small edit before you see it, [with a few exceptions](docs/guide.md#when-the-code-gets-read).
 
 made for claude code. the skills are plain markdown: an agent without slash commands can read [skills/cook/SKILL.md](skills/cook/SKILL.md) and follow it.
 
@@ -77,7 +77,7 @@ the optional parts have their own flags, listed at the top of [install.sh](insta
 
 1. **you** say what you want in one line.
 2. **the agent** sizes it. a typo gets the main agent alone. a feature gets a short plan and up to 3 helpers, each on its own files.
-3. **a fresh agent** reviews the plan and each piece as it lands, on anything bigger than a small edit. what it finds gets fixed.
+3. **a fresh agent** reads the code before you do: each helper's piece as it lands, then the whole change. with helpers, or money, logins or real data in it, the plan too. what it finds is fixed or listed before you are asked for a yes.
 4. **the agent** runs the app and writes you a hand test: what to click, what to see, what means broken.
 5. **you** read the exact text and files that would go out, and say yes or no.
 
@@ -85,9 +85,18 @@ the optional parts have their own flags, listed at the top of [install.sh](insta
 |---|---|
 | "done." it is not done | a finish line you can check, and the app actually run |
 | it forgets everything after a compact | the state lives in a file, a fresh agent picks it up |
-| a review at the end sends it all back | the plan and each piece reviewed as the work goes |
+| a review at the end sends it all back | odd inputs are listed before the code is written, a fresh agent reads the code before you do |
 | a push you never asked for | it stops and waits for your yes |
 | you say "too busy" for the fifth time | it wrote it down the first time |
+
+say how you want it cooked, or say nothing:
+
+- **nothing:** `optimized`, the default. a fresh agent reads the code before you look.
+- **"i need it fast":** no fresh reader, a short ending. the block tells you nobody read the code.
+- **"quality first":** the plan gets read too, to catch a wrong turn early. it tells you how much longer, and asks.
+- **"keep it cheap":** the same as fast, on a cheaper model. it gives you the `/model` line to type and waits.
+
+fast and cheap do not skip the read on more than one piece, money, logins, real data, anything sent out or anything that goes live. [the four modes](docs/guide.md#the-four-modes)
 
 <img src="assets/meme-lies.svg" width="300" alt="meme: when you call out chatgpt for lying and it apologises, then lies again">
 
@@ -134,7 +143,7 @@ the workflow also keeps a taste file. every "too busy" or "love this" is saved w
 
 ### what is an agentic engineering workflow?
 
-agentic engineering is building software by directing agents and checking what they make. vibe coding is letting the agent write it and not looking too closely, fine for a throwaway demo. the workflow is the steps around that: a plan and a fresh review on anything bigger than a small edit, a real run of the app, and a stop before anything goes public. here it is one command, `/cook`.
+agentic engineering is building software by directing agents and checking what they make. vibe coding is letting the agent write it and not looking too closely, fine for a throwaway demo. the workflow is the steps around that: a plan, a fresh agent that reads anything bigger than a small edit before you see it (unless you ask for fast or cheap), a real run of the app, and a stop before anything goes public. here it is one command, `/cook`.
 
 ### how do i stop claude code from pushing without asking?
 
@@ -144,7 +153,7 @@ for a second guard, install with `--with-permissions` (`-WithPermissions` on win
 
 ### how do i make claude code review its own code?
 
-`/cook` does it for you on anything bigger than a small edit: a fresh agent that did not write the code reads it, and what it finds gets fixed. for a second look at any time, type `/review`.
+`/cook` does it for you on anything bigger than a small edit, unless you ask for fast or cheap: a fresh agent that did not write the code reads it, and what it finds gets fixed or listed before you look. more than one piece, or anything that touches money, logins, who can see what, real data or sends something out: it reads the plan too, in every mode ([the full list](docs/guide.md#when-the-code-gets-read)). say "quality first" and it reads the plan every time. for a second look at any time, type `/review`.
 
 ### how do i stop ai slop in my ui?
 

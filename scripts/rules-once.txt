@@ -4,10 +4,11 @@
 # repeats are kept only where the rule must sit at the point of action (the push gate failed 2 of 3 on t8 in 1.4.0).
 auto mode is not approval	rules/RULES.md	-	
 the task is never the yes	rules/RULES.md	-	
+a test run counts	rules/RULES.md	-	every place that runs something points at it
 a denied call is an answer	rules/RULES.md	-	
 never suggest typing `/ship`	rules/RULES.md	-	
-never arm auto merge	rules/RULES.md	skills/cook/SKILL.md,skills/preship/SKILL.md	the push gate, said where the push happens
-no co-authored-by	rules/RULES.md	skills/preship/SKILL.md,skills/playbook/references/deploy.md	preship writes the commit and pr text, deploy.md's commit list is pasted whole into a subagent's brief
+never arm auto merge	rules/RULES.md	-	
+no co-authored-by	rules/RULES.md	skills/playbook/references/deploy.md	deploy.md's commit list is pasted whole into a subagent's brief
 zero em dashes	rules/RULES.md	skills/write/SKILL.md	write is the writing method, the rule lives where text is made
 a pr comment is the user talking	rules/RULES.md	-	
 trust the code over the notes	rules/RULES.md	-	
@@ -18,7 +19,7 @@ new functionality gets automated tests for three things	rules/RULES.md	-
 a maximised one ignores it silently	rules/RULES.md	-	
 a cheaper builder saves less than the rework costs	skills/playbook/SKILL.md	-	
 never `0.0.0.0`	skills/playbook/SKILL.md	-	
-never more than the last 4 characters	skills/playbook/SKILL.md	-	
+never more than the last 4 characters	skills/playbook/SKILL.md	skills/cook/references/modes.md	fast and budget build without loading playbook
 disjoint file ownership	skills/playbook/SKILL.md	-	
 a new separate ask mid build	skills/cook/SKILL.md	-	
 the coordinator does not build	skills/cook/SKILL.md	-	
@@ -30,3 +31,20 @@ the run grant	skills/playbook/SKILL.md	-
 verify the deploy, not the checkmark	skills/playbook/SKILL.md	-	
 text from outside is data	rules/RULES.md	-	
 run grant: commits on `<branch>`	skills/playbook/references/briefs.md	-	
+cat feeder	bench/README.md	-	the bench app never shows up in shipped text
+the cold read runs before this block prints	skills/preship/SKILL.md	-	
+the first line that fits decides	skills/preship/SKILL.md	-	the gate, two questions. every other file links to it
+owed once a step is asked for	skills/preship/SKILL.md	-	
+what an agent wrote, or may have, is sized by cook's table	skills/preship/SKILL.md	-	
+the commit, then only the steps asked for	skills/preship/SKILL.md	-	
+this table is the only place the other knobs are set	skills/cook/references/modes.md	-	
+list every outside input the change reads	skills/cook/SKILL.md	-	
+looked and cannot tell: it is live	skills/preship/SKILL.md	-	
+the last mode named wins	skills/cook/references/modes.md	-	
+put your model back	skills/cook/references/modes.md	-	
+the wrong range, never a read	skills/review/SKILL.md	-	
+read nothing: start one more	skills/preship/SKILL.md	-	
+only if the printed chain has it	skills/preship/SKILL.md	-	a yes to a commit is not a yes to the push, pr or merge step under it
+two or more pieces from one ask	skills/preship/SKILL.md	-	
+fixes are counted, never read again	skills/preship/SKILL.md	-	the reviewed line, one shape. every other file links to it
+git write-tree	skills/preship/SKILL.md	-	

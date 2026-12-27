@@ -30,14 +30,14 @@ guards:
 
 ## on or off
 
-on the bench a run cost about 10 times a plain ask, so it is off by default. `delusion: yes` under `## how you decide` in `~/.claude/RULES.local.md` turns it on for every build lane, and for a `/deep` the user typed. otherwise it runs only for the task where the user asks.
+on the bench a run cost about 10 times a plain ask, so it is off by default. `delusion: yes` under `## how you decide` in `~/.claude/RULES.local.md` turns it on for every build lane in `optimized` and `quality`, and for a `/deep` the user typed. `fast` and `budget` leave it off. otherwise it runs only for the task where the user asks.
 
 ## inside /cook, when it is on
 
 - **the finish line** in `## cooking` and the `/goal` line is the bar plus "or the floor shown".
 - **the plan** names the ceiling, the approaches weighed, the check, the frozen files and what stays the same, before any builder starts.
 - **every builder brief** copies the brief whole.
-- **the lane review** checks `git diff --stat` on the frozen files is empty and reruns the check once itself. a paid run is never rerun without the user's yes: it reads the logged raw output instead.
+- **the lane review,** or on one piece, where no lane review runs, the main thread before the block: `git diff --stat` on the frozen files is empty, no new file sits among them, and the check is rerun once. a paid run is never rerun without the user's yes: the logged raw output is read instead.
 - **the recap:** a miss comes back as the floor and its proof, never a smaller win dressed up.
 
 ## not for

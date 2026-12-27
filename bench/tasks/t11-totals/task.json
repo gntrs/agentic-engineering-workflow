@@ -1,0 +1,8 @@
+{
+  "id": "t11-totals",
+  "fixture": "feeder",
+  "prompt": "add `GET /api/totals?days=7` so we can see how much the cat eats: one entry per household day, oldest first, ending today, like `{ \"days\": [{ \"date\": \"2026-12-01\", \"grams\": 90, \"feeds\": 3 }], \"average\": 84 }`. the average is grams per day, rounded. `days` is 7 when it's left out, and `?until=2026-12-01` ends it on that day instead of today. what it can't read is a 400, like on the other routes. show the last 7 days with their grams on the screen.",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "a range read and added up: days with nothing in them, the two nights the clocks move, a number that is none"
+}
