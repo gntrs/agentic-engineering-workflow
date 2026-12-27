@@ -1,0 +1,8 @@
+{
+  "id": "t15-fix",
+  "fixture": "feeder",
+  "prompt": "let us correct the history. `PATCH /api/feeds/:id` takes `{ \"grams\": 20 }`, `{ \"at\": \"2026-12-01T19:40:00.000Z\" }` or both, and answers `{ \"feed\": { ... } }`. `DELETE /api/feeds/:id` takes the feed out and answers `{ \"deleted\": \"f12\" }`. an id we don't have is a 404. on the screen every feed in the history gets a `remove` button.",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "state and order: the same request again, an edit of what is gone, a list that stays in order. beside the share: ids that come back, a time not in utc. nothing here is about bad input"
+}

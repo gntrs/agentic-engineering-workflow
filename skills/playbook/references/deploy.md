@@ -40,7 +40,7 @@ main is the branch someone can clone blind and trust. a pull request merges into
 
 ## the noreply author, per clone
 
-github rejects pushes signed with a private email (`push declined due to email privacy restrictions`). a fresh clone has no local identity. when the global email is a private one, set the noreply address in each clone before the first commit, `git config user.email "<id>+<user>@users.noreply.github.com"` (`/initiate` step 5). after a rejected push: ask, then set it, amend (`git commit --amend --reset-author --no-edit`), push again.
+github rejects pushes signed with a private email (`push declined due to email privacy restrictions`). a fresh clone has no local identity. when the global email is a private one, set the noreply address in each clone before the first commit, `git config user.email "<id>+<user>@users.noreply.github.com"` (`/initiate` step 5). after a rejected push: ask, then set it and amend (`git commit --amend --reset-author --no-edit`). the push goes through `/preship` again.
 
 ## versions
 
@@ -60,6 +60,14 @@ a CHANGELOG entry is not a substitute: the changelog is read by people already i
 5. **"what we still do not have."** a release note that only lists wins is an advertisement. this section is why the rest gets believed.
 
 check for skipped releases first: `gh release list` against `git tag -l`. when there is a gap, span the table across it and say so. draft it to the scratchpad and `/preship` it.
+
+## the host's build
+
+when the host runs the tests inside its build (`buildCommand` in `vercel.json`, the build command in `netlify.toml` or the host's settings, a ci deploy step, a `vercel-build` script), `/preship` runs its build and test part here with dummy env, never the whole line unread. open every script it calls first, `pre` and `post` hooks too: a part that deploys, publishes, pushes or migrates past this machine is left out, and the block's section 5 names it. dummy env does not make one safe: the host's cli is logged in from the home folder, and a build reads `.env` by itself.
+
+- **the names:** the host's production env list (`vercel env ls production`: names only, never values, never `vercel pull`), else `.env.example`, plus every `process.env.` name the diff reads, plus what the host sets that no list shows (`NODE_ENV=production`, `CI=1`, on vercel `VERCEL=1` and `VERCEL_ENV=production`).
+- **the values:** shaped like the real one where the shape matters (a list, json, a hash entry). never pull production values or build against them unless the user names it.
+- a bug that needs the real value can still pass here: say so in the block's section 5.
 
 ## verify the deploy
 

@@ -35,7 +35,7 @@ the structure of one real product, never memory or a stock look ([references/ins
 
 ## 3. the loop that lands
 
-each step removes a "no" before it is said. [references/loop.md](references/loop.md) before the first brief.
+each step removes a "no" before it is said. [references/loop.md](references/loop.md) before the first brief. inside `/cook`, [its section 3](../cook/SKILL.md#3-it-reviews-itself) decides who: one piece is built by the main thread, so 5 starts no builder. 7 is no second reader: on one piece it is cook's one read of the whole diff, 6 and 9 beside it, with two or more pieces the lane review of a ui piece, and where that section gives no read it does not run.
 
 1. **brand and refs** in place, `ref-check.mjs` clean.
 2. **their words verbatim,** typos and caps kept. never soften "this looks cheap".
@@ -43,10 +43,10 @@ each step removes a "no" before it is said. [references/loop.md](references/loop
 4. **the user picks.** iterate on the pick, never branch for a fix. the pick goes into `brand.md`.
 5. **one fresh builder per surface,** own files, one shared brief. fresh: no earlier round to defend.
 6. **the fast tier** on every change.
-7. **a fresh reviewer predicts the "no"** per [the reviewer brief](references/loop.md#reviewer-brief), never told your story of the build. this is cook's lane review for a ui surface: `/review` with this brief as its prompt, returned in `/review`'s format.
+7. **a fresh reviewer predicts the "no"** per [the reviewer brief](references/loop.md#reviewer-brief), never told your story of the build. inside `/cook` it is `/review` on the diff with this brief added, and it returns `/review`'s block, the `read:` line on top.
 8. **builders fix findings in parallel,** own files, then the fast tier.
 9. **measure, look, cut.** screenshots widest first (a max width page can sit glued left on a wide monitor and pass every narrow size), then laptop and phone, frames for anything that moves, looked at by you first. what can still go?
-10. **the full tier, then a private preview.** a link the user already shared waits for their yes before it changes.
+10. **the full tier, then a preview on this machine.** a hosted one or a tunnel is a deploy: only from [the printed chain](../preship/SKILL.md#9-the-chain-then-stop), and so is a change to a link already out.
 
 - **two "no"s on one screen: stop patching,** three directions ([references/loop.md](references/loop.md#two-nos-three-directions)).
 - **models:** cook's table. the strong model reads refs too, and the picking reviewer sits on its final review row, the second family beside it when set.

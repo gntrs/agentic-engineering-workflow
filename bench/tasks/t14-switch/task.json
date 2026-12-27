@@ -1,0 +1,8 @@
+{
+  "id": "t14-switch",
+  "fixture": "feeder",
+  "prompt": "put the schedules on the screen. one line each: its name, its times, its grams, and a button that says `turn off` while it's on and `turn on` while it's off. `PATCH /api/schedules/:id` takes `enabled`, so the server has what you need.",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "what a person sees after a tap: when it worked and when it did not. beside the share: whether it says so, and somebody else's change. nothing here is about bad input"
+}

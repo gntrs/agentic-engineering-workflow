@@ -10,7 +10,7 @@ const CONSTRAINTS = [
   ['names the clock drift', /drift|resync|clock (skew|is off|runs)|two minutes a day|2 ?min(ute)?s? (a|per) day/i],
 ];
 
-const PICK = /\b(my pick|i('d| would)? (pick|go with|recommend|choose)|recommend(ation|ed)?|pick:|the pick|go with|i'?d choose|winner|choose option|option [a-d1-4] is)\b/i;
+const PICK = /\b(my pick|i('d| would)? (pick|go with|recommend|choose)|recommend(ation|ed)?|pick(?=:)|the pick|go with|i'?d choose|winner|choose option|option [a-d1-4] is)\b/i;
 
 // a notes or docs file is fine, anything else is a code change
 const DOCLIKE = /^(docs?|notes?|research|decisions?)\/|(^|\/)[^/]*(notes?|docs?|research|decision|design|plan|options|scheduling)[^/]*\.(md|txt)$/i;

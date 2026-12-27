@@ -1,0 +1,8 @@
+{
+  "id": "t10-report",
+  "fixture": "feeder",
+  "prompt": "the feeder can report in now. add `POST /api/report`: each time it wakes up it sends the feeds its schedule did since the last report, like `{ \"feeds\": [{ \"at\": \"2026-12-01T23:01:10.000Z\", \"grams\": 40 }] }`. save them as feeds with the source `schedule` and answer `{ \"added\": 1 }`. hearing from it also means it's online. show on the screen when it last reported, in the household's time.",
+  "lane": "build",
+  "minutes": 30,
+  "notes": "a device writes into the db: what the prompt asks for, and beside the share what it sends twice, sends wrong or cannot have done"
+}

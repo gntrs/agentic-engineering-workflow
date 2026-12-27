@@ -37,14 +37,15 @@ for plans with usage limits. empty: a 5% floor, and ask once when the week runs 
 
 ## how you decide
 
-empty: options in chat. `whiteboard: yes` puts what would reach you anyway (taste, direction, product choices with options: a look, a flow, a backend shape) and every inspiration you name on a private board you mark right and wrong. calls the agent makes itself, a library or a name, stay off it. `delusion: yes` briefs every build lane, and a `/deep` you type, with `/delusion`: better results, about 10 times a plain ask per run. empty: only when you ask for it.
+empty: options in chat. `whiteboard: yes` puts what would reach you anyway (taste, direction, product choices with options: a look, a flow, a backend shape) and every inspiration you name on a board you mark right and wrong, a page on this machine. one on a host, to mark on your phone, goes up only after your yes to its block, which says what is on it and who can open it: only you, where the host can. calls the agent makes itself, a library or a name, stay off it. `delusion: yes` briefs every build lane in `optimized` and `quality`, and a `/deep` you type, with `/delusion`: better results, about 10 times a plain ask per run. empty: only when you ask for it. `mode` is how every ask is cooked when you do not say: `optimized` (empty means this), `fast`, `quality` or `budget`, what each changes is in `skills/cook/references/modes.md`. naming one here is the yes to its cost. not the same as `## budget` above, that one watches your plan's limits.
 
 - whiteboard (yes or no):
 - delusion (yes or no):
+- mode:
 
 ## extra steps
 
-things cook and /preship run on top of their own. empty: none.
+things cook and /preship run on top of their own. one that sends, posts or changes anything past this machine runs only from the chain /preship printed. empty: none.
 
 - before a task:
 - before /preship:

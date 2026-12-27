@@ -13,17 +13,17 @@ typed with no task: the open `## cooking` entry is the task. keep its branch, re
 this session is at ${CLAUDE_EFFORT} effort (you see the variable's name: `printenv CLAUDE_EFFORT`). first get [cook](../cook/SKILL.md):
 
 - **high or above:** a file read, never as a skill: its `effort` would pull xhigh or max down to high.
-- **low or medium:** load `cook` as a skill, which lifts the turn to high, and again on later turns by its own rule. tell the user once that `/effort xhigh` holds for the whole run.
+- **low or medium:** load `cook` as a skill, which lifts the turn to high, and again on later turns by its own rule. tell the user once that `/effort xhigh` holds for the run, until `/preship` writes the block at medium.
 
 cook's cap, model table, build lane, review points, verify tiers and ending all hold here. pstack runs the machinery if installed. a pstack playbook is not a skill: load `pstack:poteto-mode` only to open its `playbooks/<name>.md`, and follow that file under the RULES.md overlay. below, `<notes>` is the brain's `~/vault/projects/<repo>/` if installed, else the repo's gitignored `.claude/`.
 
 ## 0. size it first
 
-the user called it: xhigh or max on the seats cook's table gives them, up to 4 subagents in flight, inside the cap. brownfield, unfamiliar, "still broken" twice or a failed swarm: sections 1 to 3, then build per the plan. the user steps away and wants it done when they are back: all of it. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them). one of these anyway: say so in one line, keep the research and the plan short, go on. a cap of 0 (a ram alert): the main thread builds, one piece at a time, the cold reads wait until it clears, and the `reviewed:` line says so.
+the user called it: xhigh or max on the seats cook's table gives them, up to 4 subagents in flight, inside the cap. brownfield, unfamiliar, "still broken" twice or a failed swarm: sections 1 to 3, then build per the plan. the user steps away and wants it done when they are back: all of it. not for: one or two files with an obvious approach, anything the user wants to watch live, a call only their taste settles (prototype it and show them). one of these anyway: say so in one line, keep the research and the plan short, go on. a cap of 0 (a ram alert, or memory under cook's line): the main thread builds, one piece at a time, the cold reads wait until it clears, and the `reviewed:` line says so. not clear by `/preship`: [its gate](../preship/SKILL.md#the-gate) decides.
 
 past about 40 percent of a context, quality drops. a bloated or apologising context is restarted from the last file, never resteered. subagents exist for context control, not job titles.
 
-each lane's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), so the coordinator does not compact mid run. a builder writes its own. a reviewer edits nothing: its block comes back whole, the coordinator saves it to that lane's report file before it hands out a fix, and the trail gets one row with the verdict and each finding argued or parked.
+each lane's report file is `<notes>/plans/<date>-<topic>-<lane>-report.md`, what comes back per cook's [report rule](../cook/SKILL.md#2-the-build-lane), so the coordinator does not compact mid run. a builder writes its own. a reviewer edits nothing: its block comes back whole, the coordinator saves it to that lane's report file before it hands out a fix, and the trail gets one row with the verdict and each finding argued or parked.
 
 ## 1. research, read only
 
@@ -84,11 +84,11 @@ cook's build lane holds. phase builders are briefed directly, never through psta
 ## 6. prove it
 
 - the predicate checked on the real artifact, never a subagent's self report, on the surface the user uses. phone means a phone size.
-- cook's full tier, then its third review point. on a contested design or any hard diff, pstack `interrogate` first, read only, on cook's final review row.
+- cook's third review point, the full tier beside it. on a contested design or any hard diff, pstack `interrogate` first, for its verdict only, on cook's final review row.
 
 ## 7. end at /preship
 
-delete the grant line, then cook's ending. the report: the predicate and its final state, iterations, what landed locally, what was discarded, what is parked for the user, their move.
+cook's ending, the grant line deleted there. the report: the predicate and its final state, iterations, what landed locally, what was discarded, what is parked for the user, their move.
 
 ## when it goes wrong
 

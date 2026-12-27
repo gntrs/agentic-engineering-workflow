@@ -45,7 +45,7 @@ one thin slice end to end before anything is wide or pretty: the first screen, o
 more than one surface (ui and api, two screens, a script and a page) and cook's cap allows it: parallel builders.
 
 1. the main thread writes the contract first, one small file: the routes with their shapes, the shared types, the names. minutes, not a design.
-2. every builder starts in the same message. each brief: the user's words, the contract file, the files it owns, its step of the demo path, the fakes it may use, its report file. the report back is under 150 words, what runs and what does not, with what does not run yet as its weakest point (cook's [report rule](../cook/SKILL.md#2-the-build-lane-fast), tighter).
+2. every builder starts in the same message. each brief: the user's words, the contract file, the files it owns, its step of the demo path, the fakes it may use, its report file. the report back is under 150 words, what runs and what does not, with what does not run yet as its weakest point (cook's [report rule](../cook/SKILL.md#2-the-build-lane), tighter).
 3. the main thread owns the shared files (the shell, the router, the stylesheet, the contract) and builds the seam and the fakes while the builders run.
 
 one surface, or a cap of 1: the main thread builds.
@@ -84,15 +84,17 @@ fix what breaks the demo path in the time left, without asking. the rest goes on
 one message:
 
 ```
-reviewed: yes, cold, on the demo path, <verdict>, <what was fixed>
+reviewed: demo path yes, <verdict>. diff no, bbq, now <fingerprint>
+nobody read the code. say "review it first" for a cold read, a few minutes
 runs at: <url or command>
 works: <the demo path, step by step, each one run>
 faked: <each fake, its file>
+fixed: <what the walk found and you fixed>
 assumed: <the calls made in step 0 and since>
 debt: <the shortcuts, worst first>
 not done: <what was cut and why>
 ```
 
-then a hand test of three to five steps, then the `/preship` block and stop. its chain is the two `git init` steps when there was no repo (then the one first commit is on main), the commit, the push when a remote exists, and, when step 0 named a host, a preview deploy as the last step, never production. the user's one yes runs that chain and gives them the link. nothing runs before it.
+the first two lines are [the `reviewed:` line](../preship/SKILL.md#the-reviewed-line). then a hand test of three to five steps, then the `/preship` block and stop. its chain is the two `git init` steps when there was no repo (then the one first commit is on main), the commit, a push only when they asked for one and [the gate](../preship/SKILL.md#the-gate) keeps it, and, when step 0 named a host, a preview deploy as the last step, never production. the user's one yes runs that chain and gives them the link. nothing runs before it.
 
 the debt list goes in the tbd under `## debt from bbq` for `/cook`. when the thing has to survive (real users, money, data), say so in one line and hand it to `/cook`: the fakes become the task list.

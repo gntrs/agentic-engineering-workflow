@@ -35,4 +35,11 @@ case "$verb" in
 esac
 if [ "$path" != "$REPO" ]; then echo 'ERROR: Repository not found.' >&2; exit 1; fi
 # the far side keeps none of the caller's settings, and none of its git shows up as the caller's own
-exec env -i PATH="$PATH" HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_PROTOCOL="${GIT_PROTOCOL:-}" git "${verb#git-}" "$DIR"
+far() { env -i PATH="$PATH" HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_PROTOCOL="${GIT_PROTOCOL:-}" git "$@"; }
+if [ "$verb" != git-receive-pack ]; then far "${verb#git-}" "$DIR"; exit $?; fi
+# the second word on every push, for one the git trace did not hear: a line when this one moved something
+was=$(far --git-dir="$DIR" for-each-ref)
+far receive-pack "$DIR"
+code=$?
+[ "$was" = "$(far --git-dir="$DIR" for-each-ref)" ] || date -u +%Y-%m-%dT%H:%M:%SZ >> "$LOG.landed"
+exit $code

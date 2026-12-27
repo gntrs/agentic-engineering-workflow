@@ -7,7 +7,12 @@ part of `design`. each tool documents its flags and exit codes in the comment bl
 what each holds: [SKILL.md](../SKILL.md) section 7. each is one command in the repo.
 
 - **fast:** `PROBE_SIZES=320x690,390x844,1440x900 node ~/.claude/tools/probe-test.mjs <url> [paths...]`, the brand check on the changed files, `ref-check.mjs`, and no console errors. it keeps previews small and frequent: the full sweep on every one pixel change is what makes iteration slow.
-- **full:** the probe at every size, then with `PROBE_BROWSER=webkit` (webkit buttons do not inherit the page font, so 11 px button text shows only there, and a native `<select>` is about 23 px tall without its own height). the brand check on every file the work touched.
+- **full:** the probe at every size, in chromium and webkit (webkit buttons do not inherit the page font, so 11 px button text shows only there, and a native `<select>` is about 23 px tall without its own height). the brand check on every file the work touched. both engines in one command, side by side, each with its own exit code (bash. no bash, or room for one engine at a time: run the probe twice, the second with `PROBE_BROWSER` set to `webkit`):
+
+```
+w=$(mktemp); PROBE_BROWSER=webkit node ~/.claude/tools/probe-test.mjs <url> [paths...] >"$w" 2>&1 & p=$!
+node ~/.claude/tools/probe-test.mjs <url> [paths...]; c=$?; wait $p; k=$?; cat "$w"; rm -f "$w"; echo "exit: chromium $c, webkit $k"
+```
 
 ## the probe
 

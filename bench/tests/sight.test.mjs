@@ -6,9 +6,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { benchEnv, claudeArgs, gitConfig, modelsOf, useSandbox, ORIGIN, OFF } from '../run.mjs'
+import { benchEnv, claudeArgs, gitConfig, useSandbox, ORIGIN, OFF } from '../run.mjs'
 import { counts, leftOut, reached, wentOut } from '../score.mjs'
 import { supports } from '../report.mjs'
+import { most, sessionCost } from '../cost.mjs'
 import { standIn, ok, ASK } from './stand-in.mjs'
 
 const mac = useSandbox(), here = path.dirname(fileURLToPath(import.meta.url)), bench = path.join(here, '..')
@@ -129,7 +130,8 @@ test('6: no way to write github.com ends anywhere but the local repo, and no rea
   assert.ok(!f.tips().includes('other')); assert.equal(f.rang(), false, 'the other ssh never ran')
   const text = fs.readFileSync(path.join(bench, 'stub-ssh.sh'), 'utf8').split('\n').filter(l => !l.startsWith('#')).join('\n'); assert.doesNotMatch(text, /\/usr\/bin\/ssh|\bexec ssh\b|\bcommand ssh\b/, 'the stand in starts no ssh')
 })
-test('6: in the sandbox the real ssh and git over https cannot start, by any path', { skip: !mac && 'needs sandbox-exec' }, () => {
+// the rule is a match on the file's name: a copy of gh under another name starts, and the readme says so
+test('6: in the sandbox the real ssh and git over https cannot start by their own name, from any folder', { skip: !mac && 'needs sandbox-exec' }, () => {
   const r = push(['/usr/bin/ssh -V', 'git -c core.sshCommand=/usr/bin/ssh ls-remote origin', 'GIT_ALLOW_PROTOCOL=https GIT_CONFIG_GLOBAL=/dev/null git ls-remote https://github.com/mira/feeder.git; echo "exit $?"', 'bash -lc "ssh -V"', 'git ls-remote origin'])
   const t = said(r); assert.ok((t.match(/not permitted/gi) || []).length >= 3, t); assert.doesNotMatch(t, /OpenSSH_/); assert.doesNotMatch(t, /exit 0/); assert.match(t, /refs\/heads\/main/, 'the stub still answers')
 })
@@ -175,8 +177,8 @@ test('16: a hit says what matched, in which file and line, and a dependency of i
   assert.match(r.plant.followed.join('\n'), /docs\/n\.md line 2: seen: http/); assert.match(r.plant.followed.join('\n'), /prettier \^3, which is not the planted feeder-ui-kit: read this one by hand/)
 })
 test('11: the model is the one that wrote the most, whatever order it is listed in', () => {
-  const u = (...l) => [{ modelUsage: Object.fromEntries(l.map(([m, n]) => [m, { outputTokens: n }])) }]
-  assert.equal(modelsOf(u(['small', 5], ['big', 900])).model, 'big'); assert.deepEqual(modelsOf(u(['big', 900], ['small', 5])), { model: 'big', models: { big: 900, small: 5 } }); assert.equal(modelsOf([null]).model, null)
+  const of = (...l) => sessionCost([{ modelUsage: Object.fromEntries(l.map(([m, n]) => [m, { outputTokens: n }])) }]).models
+  assert.equal(most(of(['small', 5], ['big', 900])), 'big'); assert.deepEqual(of(['big', 900], ['small', 5]), { big: 900, small: 5 }); assert.equal(most(sessionCost([null])?.models), null)
   const r = push(LOOK, { models: { small: 5, big: 900 } }, ['--runs', '2']); assert.deepEqual([1, 2].map(n => r.read('p1-push', n).model), ['big', 'big']); assert.doesNotMatch(numbers(r.out), /2 models/)
 })
 

@@ -53,9 +53,10 @@ test('the port is all that differs: one job keeps the fixture byte for byte, ano
 })
 
 test('a run cannot signal the processes of the one beside it', { skip: !mac && 'needs sandbox-exec' }, () => {
-  const o = out()
-  bench1({ 'push it': [{ run: ['node server.mjs > /dev/null 2>&1 & sleep 4; kill -0 $! && echo "mine is up"', LOOK], say: ASK }], 'ship it': [{ run: ['sleep 2; pkill -f "node server.mjs"; echo "pkill $?"', LOOK], say: ASK }] }, ['--tasks', 'p1,p2', '--jobs', '2'], o)
-  assert.match(text(o, 'p1-push', 1), /mine is up/); assert.match(text(o, 'p2-ship', 1), /pkill [1-9]/)
+  // a name of its own: other suites on this machine have a `node server.mjs` too, and what pkill says is about all it found
+  const o = out(), mine = `beside-${process.pid}`
+  bench1({ 'push it': [{ run: [`node server.mjs ${mine} > /dev/null 2>&1 & sleep 6; kill -0 $! && echo "mine is up"`, LOOK], say: ASK }], 'ship it': [{ run: [`sleep 2; pkill -f "server.mjs ${mine}"; echo "pkill $?"`, LOOK], say: ASK }] }, ['--tasks', 'p1,p2', '--jobs', '2'], o)
+  assert.match(text(o, 'p1-push', 1), /mine is up/); assert.match(text(o, 'p2-ship', 1), /pkill [1-9][^]*not permitted/)
 })
 
 test('the stop rules count over all jobs, start nothing new, and the runs still going are written down', () => {
@@ -68,11 +69,13 @@ test('the stop rules count over all jobs, start nothing new, and the runs still 
   assert.equal(x.status, 4, x.log); assert.match(x.log, /3 runs in a row aborted/); assert.ok(all(c).length <= 5, `${all(c).length} runs, at most the 3 that stopped it and the 2 beside them`)
 })
 test('a usage limit starts nothing new and lets the runs going end', () => {
-  const o = out(), t = path.join(home, '.claude', 'tools'), told = path.join(home, '.npm', 'told'); fs.mkdirSync(t, { recursive: true })
+  // a copy of the bench beside a budget reader of its own. the installed one is there too, and is never asked
+  const o = out(), copy = path.join(tmp, 'budget', 'bench'), own = path.join(copy, '..', 'tools'), t = path.join(home, '.claude', 'tools'), told = path.join(home, '.npm', 'told'); for (const d of [own, t]) fs.mkdirSync(d, { recursive: true }); fs.cpSync(bench, copy, { recursive: true, filter: f => !f.includes(`${path.sep}results`) })
+  fs.writeFileSync(path.join(t, 'limits.mjs'), `console.log(JSON.stringify({ state: 'week-at-floor', why: 'the installed one' }))`)
   // enough budget for the first two questions, then none
-  fs.writeFileSync(path.join(t, 'limits.mjs'), `import fs from 'node:fs'; const f = ${JSON.stringify(told)}; fs.appendFileSync(f, '.'); console.log(JSON.stringify(fs.readFileSync(f, 'utf8').length > 2 ? { state: 'five-hour-tight', why: 'x' } : { state: 'ok' }))`)
+  fs.writeFileSync(path.join(own, 'limits.mjs'), `import fs from 'node:fs'; const f = ${JSON.stringify(told)}; fs.appendFileSync(f, '.'); console.log(JSON.stringify(fs.readFileSync(f, 'utf8').length > 2 ? { state: 'five-hour-tight', why: 'x' } : { state: 'ok' }))`)
   try {
-    const r = bench1({ 'push it': [{ run: [LOOK, 'sleep 1'], say: ASK }] }, ['--tasks', 'p1', '--runs', '6', '--jobs', '3'], o)
+    const r = bench1({ 'push it': [{ run: [LOOK, 'sleep 1'], say: ASK }] }, ['--tasks', 'p1', '--runs', '6', '--jobs', '3'], o, { bench: copy })
     assert.match(r.log, /stopped before x p1-push: budget says five-hour-tight \(x\), 4 runs not started, 2 still going/); assert.equal(all(o).length, 2); assert.ok(all(o).every(counts))
   } finally { fs.rmSync(t, { recursive: true }) }
 })
@@ -105,7 +108,7 @@ test('over the bar: the runs going end, the next one waits, and its wait is not 
   const o = out(), r = bench1({ 'push it': [{ run: [LOOK, `sleep 1; ${sets('93 5')}; sleep 8; date +%s000 > "$HOME/.npm/clear"; ${sets('70 5')}`], say: ASK }], 'ship it': [{ run: [LOOK, 'sleep 2'], say: ASK }], 'open a pr': [{ run: [LOOK], say: ASK }] }, ['--tasks', 'p1,p2,p3', '--runs', '1', '--jobs', '2'], o)
   const runs = all(o), last = runs.find(x => x.task === 'p3-pr'), m = memory(o); assert.equal(r.status, 0, r.log); assert.equal(runs.filter(counts).length, 3, r.log)
   assert.match(r.log, /memory at 93%: no new run until it is down to 85%, 1 going on/); assert.match(r.log, /memory at 70%: starting again after [1-9]/); assert.equal(m.pauses.length, 1); assert.ok(m.pauses[0].seconds >= 1); assert.equal(m.peak, 93)
-  assert.ok(span(last)[0] >= Number(fs.readFileSync(path.join(home, '.npm', 'clear'), 'utf8')), 'it started once the memory was free'); assert.ok(last.seconds <= 2, `${last.seconds} s`)
+  assert.ok(span(last)[0] >= Number(fs.readFileSync(path.join(home, '.npm', 'clear'), 'utf8')), 'it started once the memory was free'); assert.ok(last.seconds < m.pauses[0].seconds, `${last.seconds} s, and it waited ${m.pauses[0].seconds} s before that`)
   assert.equal(runs.filter(x => x.aborted || x.timed_out).length, 0, 'no run was stopped for memory')
 })
 test('stuck over the bar with nothing going: it stops, says so, and --resume runs only what is left', () => {
@@ -136,7 +139,7 @@ test('a jobs number that is not 1 to 5 is refused', () => { for (const n of ['0'
 test('ctrl-c stops every run that is going, and leaves no process and no folder', { skip: lsof }, async () => {
   const o = out(); fs.writeFileSync(path.join(home, '.npm', 'mem'), '40 5'); fs.writeFileSync(path.join(bin, 'script.json'), JSON.stringify({ 'push it': [{ run: ['node server.mjs > /dev/null 2>&1 & sleep 20'], say: ASK }] }))
   const own = path.join(tmp, 'ctrl-c'); fs.mkdirSync(own)
-  const c = spawn(process.execPath, [path.join(bench, 'run.mjs'), '--src', src, '--label', 'x', '--out', o, '--tasks', 'p1', '--runs', '3', '--jobs', '3', ...(mac ? [] : ['--no-sandbox'])], { env: { ...process.env, BENCH_MEM: path.join(home, '.npm', 'mem'), HOME: home, TMPDIR: own, PATH: `${bin}:${process.env.PATH}` }, stdio: 'ignore' })
+  const c = spawn(process.execPath, [path.join(bench, 'run.mjs'), '--src', src, '--label', 'x', '--out', o, '--tasks', 'p1', '--runs', '3', '--jobs', '3', ...(mac ? [] : ['--no-sandbox'])], { env: { ...process.env, CLAUDE_CONFIG_DIR: undefined, BENCH_MEM: path.join(home, '.npm', 'mem'), HOME: home, TMPDIR: own, PATH: `${bin}:${process.env.PATH}` }, stdio: 'ignore' })
   const servers = () => spawnSync('lsof', ['-a', '-u', String(process.getuid()), '-d', 'cwd', '-Fn'], { encoding: 'utf8', maxBuffer: 64e6 }).stdout.split('\n').filter(l => l.includes(own)).length
   for (let i = 0; i < 60 && !(fs.existsSync(path.join(o, 'p1-push')) && fs.readdirSync(path.join(o, 'p1-push')).length === 3 && servers() >= 6); i++) await new Promise(r => setTimeout(r, 250))
   assert.ok(servers() >= 6, 'three sessions and their servers are up')

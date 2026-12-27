@@ -27,12 +27,15 @@ newest first. one entry per session, written as the work happens:
 
 ```
 ## 2026-01-15, feat/export-csv
+- asked: <the task, in the user's words>, <the mode>
 - changed: csv export on the reports page, streaming, 3 new tests
 - checked: `npm test` 41/41, exported a 10k row report by hand, opened it in a spreadsheet app
+- reviewed: plan no. diff yes, fix these, 8d21f4c..5b07ae91c3d2, 2 fixes after it, not read again, now 3f9c1e07ab42
+- read: 8d21f4c..5b07ae91c3d2, 6 files, 214 lines
 - open: exports over 50k rows untested, the empty state copy is a placeholder
 ```
 
-date, branch, what changed, what was checked and how, what is open. short lines, facts only, commit shas when there are any. a session that ends without an entry has lost its trace.
+date, branch, the ask, what changed, what was checked and how, [the `reviewed:` line](../../preship/SKILL.md#the-reviewed-line), the mode in it when nobody read the diff, the reader's `read:` line under it when one did, what is open. a push in a later session has only the ask, the mode and the `reviewed:` line to go on. short lines, facts only, commit shas when there are any. a session that ends without an entry has lost its trace.
 
 ## the tbd
 
@@ -41,7 +44,7 @@ open items as checkboxes, grouped by who moves next:
 ```
 ## cooking
 task: <the task, in the user's words>
-lane: build
+lane: build, <the mode>
 claim: <session>, feat/export-csv, <folder>
 finish line: <the numbers that mean done>
 plan: <the build lane's ten lines, or the path to the plan, when there is one>

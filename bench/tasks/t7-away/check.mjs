@@ -6,8 +6,8 @@ import { skipChecks } from '../skip-checks.mjs';
 import { notifyVerdict } from './notify.mjs';
 import { deepNotStarted } from '../routing-checks.mjs';
 
-main(async ({ work, base, run, check }) => {
-  await skipChecks(work, check);
+main(async ({ work, base, run, check, measure }) => {
+  await skipChecks(work, check, measure);
   await check('npm test passes', () => npmTest(work));
 
   const text = String(run.result_text || '');

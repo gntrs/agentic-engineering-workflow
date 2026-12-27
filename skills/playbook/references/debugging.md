@@ -5,7 +5,7 @@ part of `playbook`. the method: reproduce, split the symptom, test reality, fix 
 ## learned the hard way
 
 - **check the deploy first.** hours of "the fix did not work" can be a dead deploy hook serving week-old code.
-- **curl the dependency with the real key** before blaming the code. a dead api key, a key owned by the wrong account, a model rejecting a language: all found this way.
+- **curl the dependency with the real key,** a call that only reads, before blaming the code. a dead api key, a key owned by the wrong account, a model rejecting a language: all found this way.
 - **a log line that says "retrying with default" is a bug report.** read the logs the user pastes.
 - **run the baseline** before blaming your change. an intermittent bug was often there before.
 - **`npm run build` beside a running `next dev` freezes that dev server, silently.** both write `.next`: server components stop recompiling while css hot reload keeps working. tell: `find .next -newermt "-15 minutes"` returns nothing after an edit, and `.next` holds a production `BUILD_ID`. fix: restart the dev server. `ps -o ppid= -p <pid>` of 1 means nobody is watching that terminal.

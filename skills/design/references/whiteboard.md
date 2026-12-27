@@ -17,19 +17,21 @@ the pipeline: steps 1 to 5 below, then 6 to 9 are [three directions](loop.md#two
 
 ## 2. the board
 
-one private page for their phone, with a store you can read back (a hosted page with a small database, a form, a doc with checkboxes), never only the browser's local storage.
+one page on this machine, or another of the user's own that is no host (RULES.md), with a store you can read back (a small database or a file behind it), never only the browser's local storage. it needs no yes.
+
+to mark it on their phone the user asks for it on a host (a form or a doc in the cloud is one), a cloud box or through a tunnel. there it goes out like [a post](../../preship/SKILL.md#the-gate): only from [the printed chain](../../preship/SKILL.md#9-the-chain-then-stop), alone in it, no cold read, `whiteboard: yes` or not. the block shows what is on it and who can open it: only the user, where the host can. a setting is never the yes.
 
 - **clusters, in order:** the ref wall, then a few idea cards per part of the screen (small html or svg mocks on invented data), then 3 candidate compositions that differ in what the page is, each at phone and desktop.
 - **every card:** right, wrong, a note. saved: card id, verdict, note, time. a count on top ("n right, n wrong, n left"), a filter for unmarked cards.
 - on a phone a list, one card a row, with a pinch zoom board view behind a segmented control.
-- invented data only: never a real company's numbers or anyone's real name.
+- invented data only: never a real company's numbers or anyone's real name. no secret, nothing of the repo's code. on a host it holds the cards and the refs, nothing else, and a ref or a screen with a real person's data stays off. it is the one place a ref goes outside the private notes.
 - the board is front end work too: swept in chromium and webkit before the link goes out.
 
 keep the idea cards few. in the round this was learned from, the user marked only the refs (one right, a dozen notes, two dozen wrong). the refs carry the decision.
 
 ## 3. the user marks it
 
-the link with one line: what it is for, and that a note counts. then build all that does not hang on the look (the data, the api, the flow).
+the link with one line: what it is for, that a note counts, and that a `127.0.0.1` link does not open on a phone, they can ask for one that does. then build all that does not hang on the look (the data, the api, the flow).
 
 ## 4. read the marks back
 
@@ -61,4 +63,4 @@ right first, then close, each note exactly as written. the wrong pile is the avo
 
 ## 10. the sweep, and where it runs
 
-three builders, three dev servers and two engines fill a laptop. a second machine (a desktop, a home server, a cloud box) runs the full tier: serve the pick there, or point the probe at its url. one machine: one engine at a time after the builders stop, said so. each number names its engine.
+three builders, three dev servers and two engines fill a laptop. a second machine (a desktop, a home server, a cloud box) runs the full tier: serve the pick there, or point the probe at its url. one of the user's own that is no host (RULES.md) needs no yes. any other is a hosted preview: only from the printed chain. one machine: after the builders stop, room per [cook's cap](../../cook/references/lanes.md#the-cap). each number names its engine.
