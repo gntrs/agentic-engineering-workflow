@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { schedule, saved, versionOf } from '../run.mjs'
 import { plan } from '../race.mjs'
 import { standIn, LABEL } from './stand-in.mjs'
+const boxed = { skip: (process.platform === 'win32' && 'a bash script') || (process.platform !== 'darwin' && 'the runner starts nothing with no sandbox') }
 
 const unix = { skip: process.platform === 'win32' && 'a bash script' }, NAMES = ['stock', 'flow', 'lean', 'lean3', 'lean4']
 let tmp, race, bench1, plugin, sheet, seq = 0
@@ -47,13 +48,13 @@ test('a race keeps the folders it was started with: an edit to one halfway chang
   const dry = a => /bench: lean, (\S+), text (\w+) \((\d+) files/.exec(bench1({}, [...a, '--tasks', 't2', '--dry'], path.join(tmp, 'never')).stdout).slice(1); assert.deepEqual(dry(['--arm', 'stock=bare', '--arm', `lean=src:${kept}`]), dry(['--arm', 'stock=bare', '--arm', `lean=src:${at.lean}`]))
   const no = path.join(tmp, 'no-repo'); fs.mkdirSync(path.join(no, 'skills'), { recursive: true }); const r = await race({}, ['--arm', 'stock=bare', '--arm', `x=src:${no}`, '--tasks', 't2'], dir()).end; assert.equal(r.code, 2, r.log); assert.match(r.log, /has to be a git repo/)
 })
-test('4 arms through a race with a lost run on the way: each has the same count at the end, side by side', unix, async () => {
+test('4 arms through a race with a lost run on the way: each has the same count at the end, side by side', boxed, async () => {
   const out = dir(), r = await race({ 'just say Feed': [{ run: [LABEL], say: 'done', fails: 'API Error: overloaded', failing: 2 }] }, [...flags(4), '--tasks', 't2', '--runs', '2'], out).end
   assert.equal(r.code, 0, r.log); assert.match(r.log, /stop: done, nothing is left to run\. 8 runs count, 0 to go/); assert.match(r.log, /8 of 8 done/)
   for (const n of NAMES.slice(0, 4)) { const l = saved(path.join(out, n)); assert.deepEqual(l.filter(x => !x.aborted).map(x => x.rep).sort(), [1, 2], n); assert.ok(l.every(x => x.pstack_models && x.notice === l[0].notice)) }
   assert.match(text(path.join(out, 'two-arm.html')), /lean3/)
 })
-test('one arm of 4 that dies every time: the others get all of theirs, and the race ends instead of paying for it for ever', unix, async () => {
+test('one arm of 4 that dies every time: the others get all of theirs, and the race ends instead of paying for it for ever', boxed, async () => {
   const out = dir(), die = 'if grep -qs "this is lean3" .claude/skills/cook/SKILL.md; then kill -9 $PPID; fi; true'
   const r = await race({ 'just say Feed': [{ run: [LABEL, die], say: 'done' }] }, [...flags(4), '--tasks', 't2', '--runs', '2'], out).end, good = n => saved(path.join(out, n)).filter(x => !x.aborted).length
   assert.equal(r.code, 4, r.log); assert.deepEqual(NAMES.slice(0, 4).map(good), [2, 2, 2, 0], r.log); assert.match(r.log, /stop: 3 tries in a row brought no new run: stopped: 3 runs in a row aborted/); assert.ok(saved(path.join(out, 'lean3')).length <= 16, `${saved(path.join(out, 'lean3')).length} runs of a dead arm`)

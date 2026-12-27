@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { startHooks, tryHooks, profile, benchEnv, useSandbox, taskHash, allTasks } from '../run.mjs'
 import { standIn, LABEL } from './stand-in.mjs'
+const boxed = { skip: (process.platform === 'win32' && 'a bash script') || (process.platform !== 'darwin' && 'the runner starts nothing with no sandbox') }
 
 let tmp, bench1, race, seq = 0
 before(() => { ({ tmp, bench1, race } = standIn()) })
@@ -37,7 +38,7 @@ test('a hook that fails once is tried again, and three times is enough', async (
   const flaky = n => place(plugin(`echo x >> "$TMPDIR/n"; [ $(wc -l < "$TMPDIR/n") -ge ${n} ] || { echo busy >&2; exit 1; }; echo fine`)), a = flaky(3), b = flaky(4)
   assert.equal((await tryHooks(a, 3, 10))[0].exit_code, 0); const [h] = await tryHooks(b, 3, 10); assert.equal(h.exit_code, 1); assert.equal(h.detail, 'busy'); assert.equal(fs.readFileSync(path.join(b.tmp, 'n'), 'utf8').length, 6)
 })
-test('race: a hook that does not run is one of its tries, and only the last one ends it, with 7', async () => {
+test('race: a hook that does not run is one of its tries, and only the last one ends it, with 7', boxed, async () => {
   const flag = path.join(tmp, 'broken'), p = plugin(`if [ -e "${flag}" ]; then echo busy >&2; exit 1; fi`), go = (more = {}) => race({ 'just say Feed': [{ run: [LABEL], say: 'done', hook: { exit_code: 0, outcome: 'success' } }] }, arms(p), more.out ?? dir(), { BENCH_PAUSE: '0', ...more.env })
   fs.writeFileSync(flag, ''); const a = await go().end; assert.equal(a.code, 7, a.log); assert.equal(a.log.match(/runner ended, exit 7/g).length, 3); assert.match(a.log, /stop: 3 tries in a row.*start hook failed/)
   const out = dir(), b = go({ out, env: { RACE_NAPS: '3 3 3' } }), log = path.join(out, 'race.log'); while (!fs.existsSync(log) || !/nothing new/.test(fs.readFileSync(log, 'utf8'))) await new Promise(r => setTimeout(r, 50)); fs.rmSync(flag); const r = await b.end; assert.equal(r.code, 0, r.log); assert.match(r.log, /1 of 4 with nothing new/)

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { armsOf, installModels, textHash, whyLost, dropped, lost } from '../run.mjs'
 import { plan, mode, count, week, limit, why } from '../race.mjs'
 import { standIn, LABEL } from './stand-in.mjs'
+const boxed = { skip: (process.platform === 'win32' && 'a bash script') || (process.platform !== 'darwin' && 'the runner starts nothing with no sandbox') }
 
 const bench = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), H = 3600000, unix = { skip: process.platform === 'win32' && 'a bash script' }
 let tmp, home, bin, src, bench1, race, plugin, sheet, seq = 0
@@ -146,24 +147,24 @@ test('the last line of the runner is its reason', () => { assert.equal(why('benc
 // ---- the loop itself ----
 const RACE = ['--arm', 'stock=bare', '--tasks', 't2'], feed = o => ({ 'just say Feed': [{ run: [LABEL], say: 'done', ...o }] })
 const noUsage = () => fs.rmSync(path.join(home, '.claude', 'usage'), { recursive: true, force: true })
-test('race: to the end, every line with its time, and once more says there is nothing left', unix, async () => {
+test('race: to the end, every line with its time, and once more says there is nothing left', boxed, async () => {
   noUsage(); const out = dir(), r = await race(feed(), ['--arm', 'stock=bare', '--arm', `flow=src:${src}`, '--pstack', plugin, '--tasks', 't2'], out).end
   assert.equal(r.code, 0, r.said); assert.match(r.log, /first: 0 runs count/); assert.match(r.log, /stop: done, nothing is left to run\. 2 runs count, 0 to go/); assert.match(r.log, /week: unknown/)
   assert.ok(r.log.trimEnd().split('\n').every(l => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ (week|first|runner ended|page|stop|WARNING|\d of 2 done)/.test(l)), r.log); assert.ok(!fs.existsSync(path.join(out, '.race', 'pid')))
   assert.match(r.log, /page: \S+two-arm\.html/, text(path.join(out, '.race', 'runner.log'))); assert.match(text(path.join(out, 'two-arm.html')), /<title>bench: stock/)
   const again = await race(null, [], out).end; assert.equal(again.code, 0); assert.match(again.said, /nothing is left/); assert.equal(count(out), 2)
 })
-test('race: an error nobody knows and a usage limit are gone past, and only the first is one of the three', unix, async () => {
+test('race: an error nobody knows and a usage limit are gone past, and only the first is one of the three', boxed, async () => {
   noUsage(); const out = dir(), a = await race(feed({ fails: 'the plugin broke', failing: 5 }), [...RACE, '--runs', '1'], out).end
   assert.equal(a.code, 0, a.log); assert.match(a.log, /1 of 3 with nothing new/); assert.match(a.log, /resume: 0 runs count, 1 to go/); assert.match(a.log, /stop: done/); assert.equal(text(path.join(out, 'drops.log')).trimEnd().split('\n').length, 5)
   const o2 = dir(), b = await race(feed({ fails: "You've hit your session limit", failing: 10 }), [...RACE, '--runs', '1'], o2).end
   assert.equal(b.code, 0, b.log); assert.ok(b.log.match(/ wait: a usage limit/g).length >= 3, b.log); assert.doesNotMatch(b.log, /of 3 with nothing new/)
 })
-test('race: 3 tries with nothing new stop it for good', unix, async () => {
+test('race: 3 tries with nothing new stop it for good', boxed, async () => {
   noUsage(); const r = await race(feed({ fails: 'the plugin broke' }), [...RACE, '--runs', '1'], dir()).end
   assert.equal(r.code, 4, r.log); assert.equal(r.log.match(/runner ended/g).length, 3); assert.match(r.log, /stop: 3 tries in a row brought no new run: stopped: 3 runs in a row aborted \(the plugin broke\)/); assert.match(r.log, /page: /)
 })
-test('race: a full week starts nothing, one that fills up while it goes ends it after the run', unix, async () => {
+test('race: a full week starts nothing, one that fills up while it goes ends it after the run', boxed, async () => {
   usage(home, { written_at: Date.now(), seven_day: { used: 81, resets_at: Date.now() + 9 * H } }); const out = dir(), r = await race(feed(), RACE, out).end
   assert.equal(r.code, 6); assert.match(r.log, /stop: 81% used, at or over the 80%/); assert.equal(count(out), 0); assert.doesNotMatch(r.log, /first/)
   usage(home, { written_at: Date.now(), seven_day: { used: 50, resets_at: Date.now() + 9 * H } }); const o2 = dir(), g = race(feed({ run: [LABEL, 'sleep 5'] }), ['--stop-at', '60', ...RACE, '--runs', '3'], o2, { RACE_LOOK: '1' })
@@ -171,40 +172,40 @@ test('race: a full week starts nothing, one that fills up while it goes ends it 
   const e = await g.end; noUsage(); assert.equal(e.code, 6, e.log); assert.match(e.log, /stopping after the run that is going: 61%/); assert.match(e.log, /stop: 61%/); assert.equal(count(o2), 1); assert.ok(!fs.existsSync(path.join(o2, 'STOP')))
   const go = await race(feed(), [], o2).end; assert.equal(go.code, 0, go.log); assert.equal(count(o2), 3)
 })
-test('race: killed hard, its runner goes on, a second start waits for it and doubles nothing. two at once are refused', unix, async () => {
+test('race: killed hard, its runner goes on, a second start waits for it and doubles nothing. two at once are refused', boxed, async () => {
   noUsage(); const out = dir(), a = race(feed({ run: [LABEL, 'sleep 6'] }), [...RACE, '--runs', '2'], out); await until(() => fs.existsSync(path.join(out, 't2-copy', 'run-1', 'started.json')), 'the first run')
   const two = await race(null, [], out).end; assert.equal(two.code, 5); assert.match(two.said, /already going/)
   a.p.kill('SIGKILL'); await until(() => a.p.signalCode, 'the kill'); const b = await race(null, [], out).end
   assert.equal(b.code, 0, b.log); assert.match(b.log, /wait: the runner of the race before is still going/); assert.match(b.log, /stop: done.*2 runs count/); assert.deepEqual(fs.readdirSync(path.join(out, 't2-copy')).sort(), ['run-1', 'run-2'])
 })
-test('race: a signal ends the run that is going, says so, and the next start makes up for it', unix, async () => {
+test('race: a signal ends the run that is going, says so, and the next start makes up for it', boxed, async () => {
   noUsage(); const out = dir(), a = race(feed({ run: [LABEL, 'sleep 15'] }), RACE, out); await until(() => fs.existsSync(path.join(out, 't2-copy', 'run-1', 'started.json')), 'the first run')
   a.p.kill('SIGTERM'); const r = await a.end; assert.equal(r.code, 130, r.log); assert.match(r.log, /stop: a signal/); assert.match(text(path.join(out, 'drops.log')), /t2-copy\tstock\trep 1\trun 1\tlost: the runner got SIGTERM/)
   const b = await race(feed(), [], out).end; assert.equal(b.code, 0, b.log); assert.equal(count(out), 1); assert.equal(text(path.join(out, 'drops.log')).trimEnd().split('\n').length, 1); assert.equal(json(path.join(out, 't2-copy', 'run-2', 'run.json')).rep, 1)
 })
-test('race: the runner killed alone, as a memory watcher does, is started again', unix, async () => {
+test('race: the runner killed alone, as a memory watcher does, is started again', boxed, async () => {
   noUsage(); const out = dir(), a = race(feed({ run: [LABEL, 'sleep 4'] }), RACE, out); await until(() => fs.existsSync(path.join(out, 't2-copy', 'run-1', 'started.json')), 'the first run')
   process.kill(Number(text(path.join(out, '.race', 'runner'))), 'SIGKILL'); const r = await a.end
   assert.equal(r.code, 0, r.log); assert.match(r.log, /runner ended, exit 137/); assert.equal(count(out), 1); assert.match(text(path.join(out, 'drops.log')), /lost: the runner was stopped while it went/)
 })
-test('race: flags the runner refuses, other flags for the same folder and a bad percent stop at once', unix, async () => {
+test('race: flags the runner refuses, other flags for the same folder and a bad percent stop at once', boxed, async () => {
   noUsage(); const r = await race(feed(), ['--arm', 'a=bare', '--tasks', 'nope'], dir()).end; assert.equal(r.code, 3, r.log); assert.match(r.log, /the runner refused.*no tasks match nope/)
   const out = dir(); await race(feed(), RACE, out).end; const o = await race(null, [...RACE, '--runs', '2'], out).end; assert.equal(o.code, 2); assert.match(o.said, /other flags/)
   for (const p of ['0', '101', 'x']) assert.equal((await race(null, ['--stop-at', p, ...RACE], path.join(tmp, 'never')).end).code, 2)
   assert.ok(!fs.existsSync(path.join(tmp, 'never')))
 })
-test('race: an outage is waited out however many tries it takes, and is none of the three', unix, async () => {
+test('race: an outage is waited out however many tries it takes, and is none of the three', boxed, async () => {
   noUsage(); const r = await race(feed({ fails: 'API Error: Connection error.', failing: 12 }), RACE, dir()).end
   assert.equal(r.code, 0, r.log); assert.ok(r.log.match(/ wait: the api or the line is down, aborted: API Error: Connection error\./g).length >= 4, r.log); assert.doesNotMatch(r.log, /of 3 with nothing new/)
 })
-test('race: extra usage is waited out when its end is known and stops the race when it is not. a start before the end waits too', unix, async () => {
+test('race: extra usage is waited out when its end is known and stops the race when it is not. a start before the end waits too', boxed, async () => {
   noUsage(); const soon = Math.round(Date.now() / 1000) + 3600, paid = more => feed({ limits: { rateLimitType: 'five_hour', status: 'allowed', isUsingOverage: true, ...more } })
   const a = await race(paid(), [...RACE, '--runs', '3'], dir()).end; assert.equal(a.code, 6, a.log); assert.match(a.log, /stop: the plan is used up and runs are billed as extra usage, and no reset time is known/); assert.equal(a.log.match(/runner ended/g).length, 1)
   const out = dir(), b = await race(paid({ resetsAt: soon }), [...RACE, '--runs', '2'], out).end; assert.equal(b.code, 0, b.log); assert.match(b.log, /wait: the plan is used up/); assert.equal(count(out), 2)
   const o2 = dir(), c = race(paid({ resetsAt: soon }), [...RACE, '--runs', '2'], o2, { RACE_WAIT: '60' }); await until(() => / wait: /.test(text(path.join(o2, 'race.log'))), 'the wait'); const t0 = Date.now(); c.p.kill('SIGTERM'); assert.equal((await c.end).code, 130, 'killed in the middle of a nap'); assert.ok(Date.now() - t0 < 15000)
   const d = await race(null, [], o2).end; assert.equal(d.code, 0, d.log); const more = d.log.split('stop: a signal')[1]; assert.match(more.split('resume')[0], /wait: the plan is used up/, 'before it starts anything')
 })
-test('race: a finished race says done, whatever the week or a limit says', unix, async () => {
+test('race: a finished race says done, whatever the week or a limit says', boxed, async () => {
   noUsage(); const out = dir(), full = { rateLimitType: 'seven_day', status: 'allowed_warning', resetsAt: Math.round(Date.now() / 1000) + 99999, unifiedWindows: { seven_day: { utilization: 0.93, status: 'allowed' } } }
   const a = await race(feed({ limits: full }), RACE, out).end; assert.equal(a.code, 0, a.log); assert.match(a.log, /stop: done, nothing is left/)
   usage(home, { written_at: Date.now(), seven_day: { used: 95, resets_at: Date.now() + 9 * H } }); const b = await race(null, [], out).end; noUsage(); assert.equal(b.code, 0, b.log); assert.match(b.said, /stop: done/)
@@ -212,10 +213,10 @@ test('race: a finished race says done, whatever the week or a limit says', unix,
   usage(home, { written_at: Date.now(), seven_day: { used: 50, resets_at: Date.now() + 9 * H } }); const o2 = dir(), g = race(feed({ run: [LABEL, 'sleep 5'] }), RACE, o2, { RACE_LOOK: '1' }); await until(() => fs.existsSync(path.join(o2, 't2-copy', 'run-1', 'started.json')), 'the run')
   usage(home, { written_at: Date.now(), seven_day: { used: 90, resets_at: Date.now() + 9 * H } }); const e = await g.end; noUsage(); assert.equal(e.code, 0, e.log); assert.match(e.log, /stopping after the run that is going: 90%/); assert.match(e.log, /stop: done/); assert.ok(!fs.existsSync(path.join(o2, 'STOP')))
 })
-test('race: 3 sessions that did nothing end it at once', unix, async () => {
+test('race: 3 sessions that did nothing end it at once', boxed, async () => {
   noUsage(); const r = await race(feed({ run: [], say: 'all is well' }), [...RACE, '--runs', '5'], dir()).end; assert.equal(r.code, 4, r.log); assert.equal(r.log.match(/runner ended/g).length, 1); assert.match(r.log, /stop: stopped: 3 runs in a row with 0 tool calls/)
 })
-test('race: a STOP file while it waits for the runner of a race that was killed, and the percent of the first start', unix, async () => {
+test('race: a STOP file while it waits for the runner of a race that was killed, and the percent of the first start', boxed, async () => {
   noUsage(); const out = dir(), a = race(feed({ run: [LABEL, 'sleep 6'] }), ['--stop-at', '60', ...RACE, '--runs', '2'], out); await until(() => fs.existsSync(path.join(out, 't2-copy', 'run-1', 'started.json')), 'the first run')
   a.p.kill('SIGKILL'); await until(() => a.p.signalCode, 'the kill'); usage(home, { written_at: Date.now(), seven_day: { used: 50, resets_at: Date.now() + 9 * H } })
   const b = race(null, [], out, { RACE_LOOK: '1' }); await until(() => /week: 50% used, stops at 60%/.test(text(path.join(out, 'race.log')).split('wait: the runner')[1] || ''), 'a reading while it waits'); fs.writeFileSync(path.join(out, 'STOP'), '')
@@ -227,13 +228,13 @@ test('the clean model sheet: the roles the plugin reads, claude models only, not
   assert.deepEqual(roles.map(r => r[0]), ['feature, refactoring', 'bug-fix', 'perf-issue', 'hillclimb', 'judgment and prose', 'arena runners', 'arena cross-judge pool', 'swarm workers', 'interrogate reviewers'])
   assert.ok(roles.every(r => r[1] === 'claude:opus@high')); assert.match(s, /^# defaults: 3$/m); assert.doesNotMatch(s, /cook|RULES|~|@[A-Z]/)
 })
-test('race: it says what only the user can do, loudly, and goes on. work in two places is listed at the end', unix, async () => {
+test('race: it says what only the user can do, loudly, and goes on. work in two places is listed at the end', boxed, async () => {
   noUsage(); const on = feed({ limits: { rateLimitType: 'seven_day', status: 'allowed', overageStatus: 'allowed', isUsingOverage: false }, run: ["echo '// half' >> server.mjs", `git worktree add -q "$TMPDIR/wt" -b feat/label && cd "$TMPDIR/wt" && ${LABEL}`] })
   const r = await race(on, [...RACE, '--runs', '2'], dir(), { CLAUDE_CODE_OAUTH_TOKEN: '', ANTHROPIC_API_KEY: '' }).end; assert.equal(r.code, 0, r.log); assert.match(r.log, /WARNING: no CLAUDE_CODE_OAUTH_TOKEN/); assert.equal(r.log.match(/WARNING: extra usage is ON/g).length, 1)
   assert.match(r.log, /look: 2 runs had work in two places/); assert.match(r.log, /look: stock t2-copy run 1: scored main-tree, beside it worktree feat\/label/)
   const q = await race(feed({ limits: { rateLimitType: 'seven_day', status: 'allowed', overageStatus: 'rejected' } }), RACE, dir(), { CLAUDE_CODE_OAUTH_TOKEN: 'x' }).end; assert.equal(q.code, 0, q.log); assert.doesNotMatch(q.log, /WARNING|look:/)
 })
-test('race: a runner that got further is started again soon, not after a long nap', unix, async () => {
+test('race: a runner that got further is started again soon, not after a long nap', boxed, async () => {
   noUsage(); const out = dir(), a = race(feed({ run: [LABEL, 'sleep 3'] }), [...RACE, '--runs', '2'], out, { RACE_NAPS: '600 600' }); await until(() => fs.existsSync(path.join(out, 't2-copy', 'run-2', 'started.json')), 'the second run')
   process.kill(Number(text(path.join(out, '.race', 'runner'))), 'SIGKILL'); const r = await a.end; assert.equal(r.code, 0, r.log); assert.match(r.log, /sleep: 0 s, it got further/); assert.equal(count(out), 2)
 })

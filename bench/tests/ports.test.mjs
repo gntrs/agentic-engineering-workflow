@@ -129,7 +129,7 @@ test('every effort its answers came at is kept, beside the most common one', () 
   put(['medium', 'high', null, 'high']); { const r = readTranscriptFile(f, tmp, 0); assert.equal(r.effort, 'high'); assert.deepEqual(r.efforts, { medium: 1, high: 2 }) }
   put([null]); { const r = readTranscriptFile(f, tmp, 0); assert.equal(r.effort, null); assert.deepEqual(r.efforts, {}) }
 })
-test('run.json holds the kind of each check of a feature task, and the share by kind', () => {
+test('run.json holds the kind of each check of a feature task, and the share by kind', mac, () => {
   const out = path.join(tmp, 'kinds'), r = bench1({}, ['--tasks', 't9'], out), run = r.read('t9-export', 1), own = run.check.checks.filter(c => c.kind)
   assert.equal(own.length, CHECKS['t9-export'], r.log); assert.deepEqual(own.map(c => c.kind), own.map(c => KINDS['t9-export'][c.name])); assert.deepEqual(run.share_kinds['impossible-date'], { ok: 0, of: 1 }); assert.equal(run.share_kinds['no impossible dates'].of, 11)
   quiet(run); assert.ok(!('efforts' in run)); assert.ok(!('command_timeouts' in run))
